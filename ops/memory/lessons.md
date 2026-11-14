@@ -348,3 +348,26 @@ NEEDS OWNER ACTION item (see report).
   gave the chart room to be the hero (clamp(380px, 52vh, 620px)).
 - Retry buttons should be error-only; a permanently visible Retry reads as
   "something is broken".
+
+## Next.js pro terminal — "make it look like a desk, not a page" (2026-11-14)
+- The difference between "web page" and "trading terminal" is mostly layout
+  discipline, not decoration: a fixed full-viewport grid with NO page scroll,
+  1px rules, square flat panels, tabular-numeral mono, and the chart as the
+  hero (~74% of viewport). Rounded cards + sheen read as marketing instantly.
+- Reuse the verified engine, don't rewrite it. The canvas chart.js was copied
+  in verbatim and wrapped by a thin React component that mounts it once and
+  forwards imperative commands. Re-rendering React must never recreate the
+  engine (a ref + one useEffect on mount).
+- Next 16 with `cacheComponents: true` rejects `export const dynamic`. Use
+  `await connection()` in the route, and `export const instant = false` on a
+  page that must fetch live data at request time (else prerender fails).
+- Proxy the engine server-side. The browser must never hit the engine origin:
+  an /api/* route keeps the engine on localhost and the page same-origin.
+- A fallback is only real if you test it: stop the engine, re-read the page,
+  and assert the UI says SNAPSHOT (not LIVE) and the header says snapshot.
+- RTL is a layout problem, not a font problem: mirror the whole grid
+  (`direction: rtl` on the grid) so the rail moves to the left, then verify
+  geometry numerically (rail right edge vs chart right edge).
+- Verify dense UIs for text overflow programmatically: walk leaf nodes and
+  flag `scrollWidth > clientWidth`. It catches clipped labels a screenshot
+  review misses.
