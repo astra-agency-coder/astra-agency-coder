@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
-import TerminalChart, { type TerminalChartHandle } from "./TerminalChart";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import TerminalChart, { type TerminalChartHandle, type ChartReadout } from "./TerminalChart";
 import { useTerminalFeed } from "@/lib/useTerminalFeed";
 import { TIMEFRAMES, type Analysis, type Timeframe, type Zone } from "@/lib/terminal-types";
 import type { TerminalDict } from "@/lib/terminal-dictionaries";
@@ -14,6 +14,23 @@ const fmt = (n: number | undefined | null, d = 2) =>
 
 const pct = (a: number, b: number) => (b ? ((a - b) / b) * 100 : 0);
 const dirClass = (v: number) => (v > 0.001 ? "up" : v < -0.001 ? "down" : "flatc");
+
+/** Returns "up" | "down" briefly whenever `value` changes, else "". */
+function useFlash(value: number | undefined | null): "up" | "down" | "" {
+  const [flash, setFlash] = useState<"up" | "down" | "">("");
+  const prev = useRef<number | null>(null);
+  useEffect(() => {
+    if (typeof value !== "number" || !Number.isFinite(value)) return;
+    if (prev.current != null && value !== prev.current) {
+      setFlash(value > prev.current ? "up" : "down");
+      const id = window.setTimeout(() => setFlash(""), 620);
+      prev.current = value;
+      return () => window.clearTimeout(id);
+    }
+    prev.current = value;
+  }, [value]);
+  return flash;
+}
 
 function nearest(zones: Zone[] | undefined, price: number, side: "below" | "above"): Zone | null {
   if (!zones?.length) return null;
@@ -41,12 +58,21 @@ export default function Terminal({
   });
   const [overlays, setOverlays] = useState<ChartOverlays>({ zones: true, liquidity: true });
   const [showSessions, setShowSessions] = useState(true);
+  const [readout, setReadout] = useState<ChartReadout>(null);
   const chartRef = useRef<TerminalChartHandle | null>(null);
 
   const feed = useTerminalFeed(tf, tf === "1h" ? initial : null);
   const d = feed.data;
+  const q = feed.quote;
   const t = dict;
   const rtl = locale === "ar";
+
+  // Push real-time ticks into the chart so the forming candle and the live
+  // price line move between the slower analysis polls.
+  const livePrice = feed.quote?.mid;
+  useEffect(() => {
+    if (typeof livePrice === "number") chartRef.current?.setLive(livePrice, { ts: Date.now() });
+  }, [livePrice]);
 
   const legendFor = useCallback(
     (key: string) =>
@@ -61,7 +87,7 @@ export default function Terminal({
     [t],
   );
 
-  const price = d?.tick?.mid ?? d?.price ?? 0;
+  const price = feed.quote?.mid ?? d?.tick?.mid ?? d?.price ?? 0;
   const prev = d?.candles?.[1]?.c ?? price;
   const chg = price - prev;
   const chgPct = pct(price, prev);
@@ -84,6 +110,15 @@ export default function Terminal({
     });
 
   const updated = feed.updatedAt ? feed.updatedAt.replace("T", " ").slice(0, 16) : "—";
+  const pxFlash = useFlash(price);
+
+  // OHLC readout: the hovered candle while the pointer is over the chart,
+  // otherwise the forming (last) candle — which the live tick keeps updating.
+  const lastCandle = d?.candles?.[d.candles.length - 1];
+  const ohlc = readout ?? (lastCandle
+    ? { index: -1, t: lastCandle.t, o: lastCandle.o, h: lastCandle.h, l: lastCandle.l, c: lastCandle.c, v: lastCandle.v, bull: lastCandle.c >= lastCandle.o, dec: 2 }
+    : null);
+  const ohlcTime = ohlc?.t ? ohlc.t.replace("T", " ").replace("Z", "").slice(0, 16) : "—";
 
   return (
     <div className="term" dir={rtl ? "rtl" : "ltr"}>
@@ -95,7 +130,7 @@ export default function Terminal({
         </div>
 
         <div className="term__px">
-          <span className={`term__last mono ${dirClass(chg)}`}>{fmt(price)}</span>
+          <span className={`term__last mono ${dirClass(chg)}${pxFlash ? ` flash flash--${pxFlash}` : ""}`}>{fmt(price)}</span>
           <span className={`term__chg mono ${dirClass(chg)}`}>
             {chg >= 0 ? "+" : ""}{fmt(chg)} ({chg >= 0 ? "+" : ""}{fmt(chgPct)}%)
           </span>
@@ -155,7 +190,20 @@ export default function Terminal({
                 <button className="tbtn tbtn--tog" type="button" aria-pressed={showSessions} onClick={() => setShowSessions((v) => !v)}>{t.ind.sessions}</button>
               </div>
               <span className="panel__spacer" />
+              <span className="panel__hint mono">{t.chart.hint}</span>
               <button className="tbtn" type="button" title={t.chart.fullscreen} aria-label={t.chart.fullscreen} onClick={() => chartRef.current?.toggleFullscreen()}>⤢</button>
+            </div>
+
+            <div className="tread mono" aria-live="off">
+              <span className="tread__t">{ohlcTime}</span>
+              <span className="tread__sep" />
+              <span className="tread__k">O</span><span className={`tread__v ${ohlc ? (ohlc.bull ? "up" : "down") : ""}`}>{ohlc ? fmt(ohlc.o, ohlc.dec) : "—"}</span>
+              <span className="tread__k">H</span><span className={`tread__v ${ohlc ? (ohlc.bull ? "up" : "down") : ""}`}>{ohlc ? fmt(ohlc.h, ohlc.dec) : "—"}</span>
+              <span className="tread__k">L</span><span className={`tread__v ${ohlc ? (ohlc.bull ? "up" : "down") : ""}`}>{ohlc ? fmt(ohlc.l, ohlc.dec) : "—"}</span>
+              <span className="tread__k">C</span><span className={`tread__v ${ohlc ? (ohlc.bull ? "up" : "down") : ""}`}>{ohlc ? fmt(ohlc.c, ohlc.dec) : "—"}</span>
+              <span className="tread__sep" />
+              <span className="tread__k">V</span><span className="tread__v dimv">{ohlc ? Math.round(ohlc.v).toLocaleString("en-US") : "—"}</span>
+              {readout && <span className="tread__hover">{t.chart.hovering}</span>}
             </div>
 
             <TerminalChart
@@ -167,16 +215,17 @@ export default function Terminal({
               showSessions={showSessions}
               legendFor={legendFor}
               emptyLabel={t.chart.empty}
+              onReadout={setReadout}
             />
           </section>
 
           {/* quote strip under the chart */}
           <section className="panel panel--quote">
-            <div className="qcell"><span className="qk mono">{t.quote.bid}</span><span className="qv mono">{fmt(d?.tick?.bid)}</span></div>
-            <div className="qcell"><span className="qk mono">{t.quote.ask}</span><span className="qv mono">{fmt(d?.tick?.ask)}</span></div>
-            <div className="qcell"><span className="qk mono">{t.quote.spread}</span><span className="qv mono">{fmt(d?.tick?.spread, 2)}</span></div>
-            <div className="qcell"><span className="qk mono">{t.quote.high}</span><span className="qv mono">{fmt(hi)}</span></div>
-            <div className="qcell"><span className="qk mono">{t.quote.low}</span><span className="qv mono">{fmt(lo)}</span></div>
+            <div className="qcell"><span className="qk mono">{t.quote.bid}</span><span className="qv mono">{fmt(q?.bid ?? d?.tick?.bid)}</span></div>
+            <div className="qcell"><span className="qk mono">{t.quote.ask}</span><span className="qv mono">{fmt(q?.ask ?? d?.tick?.ask)}</span></div>
+            <div className="qcell"><span className="qk mono">{t.quote.spread}</span><span className="qv mono">{fmt(q?.spread ?? d?.tick?.spread, 2)}</span></div>
+            <div className="qcell"><span className="qk mono">{t.quote.high}</span><span className="qv mono">{fmt(q?.high ?? d?.tick?.high ?? hi)}</span></div>
+            <div className="qcell"><span className="qk mono">{t.quote.low}</span><span className="qv mono">{fmt(q?.low ?? d?.tick?.low ?? lo)}</span></div>
             <div className="qcell qcell--range">
               <span className="qk mono">{t.quote.dayRange}</span>
               <div className="dr" role="img" aria-label={t.quote.dayRange}>

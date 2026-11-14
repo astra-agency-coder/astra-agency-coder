@@ -10,6 +10,14 @@ declare module "@/lib/chart-engine" {
   };
   export type ChartOverlays = { zones?: boolean; liquidity?: boolean };
 
+  export type LiveOpts = { ts?: number; barTime?: string; formCandle?: boolean };
+
+  export type CandleReadout = {
+    index: number;
+    t: string; o: number; h: number; l: number; c: number; v: number;
+    bull: boolean; dec: number;
+  };
+
   export type ChartState = {
     candles: number;
     visible: { start: number; end: number };
@@ -22,8 +30,10 @@ declare module "@/lib/chart-engine" {
     dir: "ltr" | "rtl";
     showSessions: boolean;
     setLegend(fn: (key: string) => string): void;
+    setReadout(fn: (r: CandleReadout | null) => void): void;
     setIndicators(cfg: ChartIndicators): void;
     setOverlays(cfg: ChartOverlays): void;
+    setLive(price: number, opts?: LiveOpts): void;
     render(payload: unknown, opts?: { dir?: "ltr" | "rtl" }): void;
     resize(): void;
     destroy(): void;

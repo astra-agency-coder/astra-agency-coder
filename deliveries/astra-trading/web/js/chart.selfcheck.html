@@ -286,6 +286,31 @@ async function run() {
     return { ok: s.subPanels === 3, detail: `subPanels=${s.subPanels} (volume, RSI, MACD)` };
   });
 
+  /* 8 — live tick updates the forming candle and flashes */
+  check('live tick moves forming candle', () => {
+    const before = chart.getState();
+    const payload2 = chart.data;
+    const last = payload2.candles[payload2.candles.length - 1];
+    const bumped = last.c + 5;
+    chart.setLive(bumped, { ts: Date.now() });
+    chart.draw();
+    const after = chart.getState();
+    const ok = after.livePrice === bumped && last.c === bumped;
+    return { ok, detail: `livePrice=${after.livePrice} lastClose=${last.c} (want ${bumped}); before=${before.livePrice}` };
+  });
+
+  /* 9 — readout callback fires on hover */
+  check('readout callback fires', () => {
+    let got = null;
+    chart.setReadout((r) => { got = r; });
+    const plot = chart.getState().plotRect;
+    chart.setCrosshair(plot.x + plot.w * 0.5, plot.y + plot.h * 0.5);
+    const ok = !!got && typeof got.o === 'number' && got.index >= 0;
+    chart.setReadout(null);
+    chart.clearCrosshair();
+    return { ok, detail: got ? `index=${got.index} O=${got.o} H=${got.h} L=${got.l} C=${got.c}` : 'no callback' };
+  });
+
   /* extra, informational */
   const st = chart.getState();
   line(null, '');
@@ -297,7 +322,7 @@ async function run() {
 function finish() {
   const fails = results.filter((r) => r.status === 'FAIL');
   const passes = results.filter((r) => r.status === 'PASS');
-  overall = fails.length === 0 && passes.length >= 7 ? 'PASS' : 'FAIL';
+  overall = fails.length === 0 && passes.length >= 9 ? 'PASS' : 'FAIL';
   line(null, '');
   const verdict = `OVERALL: ${overall}`;
   const el = document.getElementById('overall');

@@ -10,7 +10,14 @@ export type TerminalChartHandle = {
   resetZoom: () => void;
   resize: () => void;
   toggleFullscreen: () => void;
+  setLive: (price: number, opts?: { ts?: number; barTime?: string }) => void;
 };
+
+export type ChartReadout = {
+  index: number;
+  t: string; o: number; h: number; l: number; c: number; v: number;
+  bull: boolean; dec: number;
+} | null;
 
 /**
  * Thin React wrapper around the verified vanilla chart engine (chart.js).
@@ -25,8 +32,9 @@ const TerminalChart = forwardRef<TerminalChartHandle, {
   showSessions: boolean;
   legendFor: (key: string) => string;
   emptyLabel: string;
+  onReadout?: (r: ChartReadout) => void;
 }>(function TerminalChart(
-  { data, dir, indicators, overlays, showSessions, legendFor, emptyLabel },
+  { data, dir, indicators, overlays, showSessions, legendFor, emptyLabel, onReadout },
   ref,
 ) {
   const holderRef = useRef<HTMLDivElement | null>(null);
@@ -34,6 +42,8 @@ const TerminalChart = forwardRef<TerminalChartHandle, {
   const chartRef = useRef<ChartDeck | null>(null);
   const legendRef = useRef(legendFor);
   legendRef.current = legendFor;
+  const readoutRef = useRef(onReadout);
+  readoutRef.current = onReadout;
 
   // Create the engine once; destroy on unmount.
   useEffect(() => {
@@ -41,6 +51,7 @@ const TerminalChart = forwardRef<TerminalChartHandle, {
     if (!canvas) return;
     const deck = new ChartDeck(canvas);
     deck.setLegend((key) => legendRef.current(key));
+    deck.setReadout((r) => readoutRef.current?.(r as ChartReadout));
     chartRef.current = deck;
     return () => {
       deck.destroy();
@@ -81,6 +92,7 @@ const TerminalChart = forwardRef<TerminalChartHandle, {
       else void document.exitFullscreen?.();
       window.setTimeout(() => chartRef.current?.resize(), 80);
     },
+    setLive: (price, opts) => chartRef.current?.setLive(price, opts),
   }), []);
 
   return (

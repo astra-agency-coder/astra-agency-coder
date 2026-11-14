@@ -10,7 +10,7 @@ export type TerminalDict = {
   status: { live: string; snapshot: string; connecting: string; error: string; updated: string; source: string; marketOpen: string; marketClosed: string; stale: string };
   tf: { label: string; "5m": string; "15m": string; "1h": string; "4h": string; "1d": string };
   ind: { ema: string; volume: string; rsi: string; macd: string; zones: string; liquidity: string; sessions: string; toolbar: string };
-  chart: { title: string; zoomIn: string; zoomOut: string; zoomReset: string; fullscreen: string; empty: string; a11y: string; legendCandles: string; legendSupport: string; legendResistance: string; legendLiquidity: string; legendPrice: string; legendSession: string };
+  chart: { title: string; zoomIn: string; zoomOut: string; zoomReset: string; fullscreen: string; empty: string; a11y: string; legendCandles: string; legendSupport: string; legendResistance: string; legendLiquidity: string; legendPrice: string; legendSession: string; hovering: string; live: string; hint: string };
   panels: {
     instrument: string;
     quote: string;
@@ -41,7 +41,7 @@ const en: TerminalDict = {
   status: { live: "LIVE", snapshot: "SNAPSHOT", connecting: "CONNECTING", error: "OFFLINE", updated: "updated {t} UTC", source: "src {s}", marketOpen: "MARKET OPEN", marketClosed: "MARKET CLOSED", stale: "stale quote" },
   tf: { label: "Timeframe", "5m": "5m", "15m": "15m", "1h": "1H", "4h": "4H", "1d": "1D" },
   ind: { ema: "EMA", volume: "VOL", rsi: "RSI", macd: "MACD", zones: "S/R", liquidity: "LIQ", sessions: "SESSIONS", toolbar: "Chart tools" },
-  chart: { title: "XAUUSD · Gold / US Dollar", zoomIn: "Zoom in", zoomOut: "Zoom out", zoomReset: "Reset zoom", fullscreen: "Fullscreen", empty: "No data for this timeframe.", a11y: "XAUUSD candlestick chart with support, resistance and liquidity levels", legendCandles: "Candles", legendSupport: "Support", legendResistance: "Resistance", legendLiquidity: "Liquidity", legendPrice: "Last", legendSession: "Session" },
+  chart: { title: "XAUUSD · Gold / US Dollar", zoomIn: "Zoom in", zoomOut: "Zoom out", zoomReset: "Reset zoom", fullscreen: "Fullscreen", empty: "No data for this timeframe.", a11y: "XAUUSD candlestick chart with support, resistance and liquidity levels", legendCandles: "Candles", legendSupport: "Support", legendResistance: "Resistance", legendLiquidity: "Liquidity", legendPrice: "Last", legendSession: "Session", hovering: "HOVER", live: "LIVE", hint: "Scroll to zoom · drag to pan · double-click to reset" },
   panels: { instrument: "Instrument", quote: "Quote", levels: "Key levels", setup: "AI setup", calc: "Position size", readings: "Readings", sources: "Data sources", tape: "Session tape", about: "Method" },
   quote: { bid: "Bid", ask: "Ask", spread: "Spread", high: "High", low: "Low", dayRange: "Day range", change: "Chg" },
   levels: { support: "Support", resistance: "Resistance", touches: "touches", strength: "strength", distance: "dist", none: "none" },
@@ -62,7 +62,7 @@ const ar: TerminalDict = {
   status: { live: "مباشر", snapshot: "لقطة", connecting: "جارٍ الاتصال", error: "غير متصل", updated: "آخر تحديث {t} UTC", source: "المصدر {s}", marketOpen: "السوق مفتوح", marketClosed: "السوق مغلق", stale: "سعر قديم" },
   tf: { label: "الإطار الزمني", "5m": "٥د", "15m": "١٥د", "1h": "س١", "4h": "س٤", "1d": "ي١" },
   ind: { ema: "متوسط", volume: "حجم", rsi: "RSI", macd: "MACD", zones: "د/م", liquidity: "سيولة", sessions: "الجلسات", toolbar: "أدوات الرسم" },
-  chart: { title: "XAUUSD · ذهب / دولار", zoomIn: "تكبير", zoomOut: "تصغير", zoomReset: "إعادة الضبط", fullscreen: "ملء الشاشة", empty: "لا توجد بيانات لهذا الإطار.", a11y: "رسم شمعات XAUUSD مع الدعم والمقاومة ومستويات السيولة", legendCandles: "الشمعات", legendSupport: "دعم", legendResistance: "مقاومة", legendLiquidity: "سيولة", legendPrice: "الأخير", legendSession: "الجلسة" },
+  chart: { title: "XAUUSD · ذهب / دولار", zoomIn: "تكبير", zoomOut: "تصغير", zoomReset: "إعادة الضبط", fullscreen: "ملء الشاشة", empty: "لا توجد بيانات لهذا الإطار.", a11y: "رسم شمعات XAUUSD مع الدعم والمقاومة ومستويات السيولة", legendCandles: "الشمعات", legendSupport: "دعم", legendResistance: "مقاومة", legendLiquidity: "سيولة", legendPrice: "الأخير", legendSession: "الجلسة", hovering: "تحت المؤشر", live: "مباشر", hint: "عجلة الفأرة للتكبير · اسحب للتحريك · نقر مزدوج لإعادة الضبط" },
   panels: { instrument: "الأداة", quote: "التسعير", levels: "المستويات المفتاحية", setup: "إعداد الذكاء الاصطناعي", calc: "حجم الصفقة", readings: "القراءات", sources: "مصادر البيانات", tape: "شريط الجلسة", about: "المنهجية" },
   quote: { bid: "شراء", ask: "بيع", spread: "الفرق", high: "أعلى", low: "أدنى", dayRange: "مدى اليوم", change: "التغير" },
   levels: { support: "دعم", resistance: "مقاومة", touches: "لمسات", strength: "قوة", distance: "المسافة", none: "لا يوجد" },
@@ -83,7 +83,7 @@ const tr: TerminalDict = {
   status: { live: "CANLI", snapshot: "ANLIK GÖRÜNTÜ", connecting: "BAĞLANIYOR", error: "ÇEVRİMDIŞI", updated: "güncellendi {t} UTC", source: "kaynak {s}", marketOpen: "PİYASA AÇIK", marketClosed: "PİYASA KAPALI", stale: "eski fiyat" },
   tf: { label: "Zaman dilimi", "5m": "5d", "15m": "15d", "1h": "1S", "4h": "4S", "1d": "1G" },
   ind: { ema: "EMA", volume: "HACİM", rsi: "RSI", macd: "MACD", zones: "D/D", liquidity: "LİK", sessions: "SEANS", toolbar: "Grafik araçları" },
-  chart: { title: "XAUUSD · Altın / Dolar", zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır", zoomReset: "Sıfırla", fullscreen: "Tam ekran", empty: "Bu zaman dilimi için veri yok.", a11y: "XAUUSD mum grafiği, destek, direnç ve likidite seviyeleriyle", legendCandles: "Mumlar", legendSupport: "Destek", legendResistance: "Direnç", legendLiquidity: "Likidite", legendPrice: "Son", legendSession: "Seans" },
+  chart: { title: "XAUUSD · Altın / Dolar", zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır", zoomReset: "Sıfırla", fullscreen: "Tam ekran", empty: "Bu zaman dilimi için veri yok.", a11y: "XAUUSD mum grafiği, destek, direnç ve likidite seviyeleriyle", legendCandles: "Mumlar", legendSupport: "Destek", legendResistance: "Direnç", legendLiquidity: "Likidite", legendPrice: "Son", legendSession: "Seans", hovering: "İMLEÇ", live: "CANLI", hint: "Yakınlaştırmak için kaydır · taşımak için sürükle · sıfırlamak için çift tıkla" },
   panels: { instrument: "Enstrüman", quote: "Kotasyon", levels: "Kilit seviyeler", setup: "AI kurulumu", calc: "Pozisyon boyutu", readings: "Okumalar", sources: "Veri kaynakları", tape: "Seans bandı", about: "Yöntem" },
   quote: { bid: "Alış", ask: "Satış", spread: "Fark", high: "Yüksek", low: "Düşük", dayRange: "Gün aralığı", change: "Değ." },
   levels: { support: "Destek", resistance: "Direnç", touches: "temas", strength: "güç", distance: "mesafe", none: "yok" },

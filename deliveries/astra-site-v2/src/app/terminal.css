@@ -44,7 +44,12 @@
 .term__sym { font-size: 0.95rem; font-weight: 600; color: var(--color-snow); letter-spacing: 0.06em; }
 .term__exch { font-size: 0.6rem; color: var(--color-fog-dim); text-transform: uppercase; letter-spacing: 0.14em; }
 .term__px { display: flex; align-items: baseline; gap: 0.55rem; }
-.term__last { font-size: 1.45rem; font-weight: 600; }
+.term__last { font-size: 1.45rem; font-weight: 600; transition: color 0.2s; }
+.term__last.flash { animation-duration: 0.62s; animation-timing-function: ease-out; }
+.term__last.flash--up { animation-name: pxflashUp; }
+.term__last.flash--down { animation-name: pxflashDown; }
+@keyframes pxflashUp { 0% { background: color-mix(in oklab, var(--color-bull) 34%, transparent); } 100% { background: transparent; } }
+@keyframes pxflashDown { 0% { background: color-mix(in oklab, var(--color-bear) 34%, transparent); } 100% { background: transparent; } }
 .term__chg { font-size: 0.74rem; }
 .term__tfs { display: flex; gap: 2px; }
 .term__status { margin-inline-start: auto; display: flex; align-items: center; gap: 0.6rem; }
@@ -124,6 +129,8 @@
 }
 .panel__title { font-size: 0.64rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-fog); }
 [dir="rtl"] .panel__title { letter-spacing: 0; }
+.panel__hint { font-size: 0.55rem; color: var(--color-fog-dim); letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40ch; }
+@media (max-width: 1180px) { .panel__hint { display: none; } }
 .panel__sep { width: 1px; height: 14px; background: var(--edge-2); margin-inline: 0.35rem; }
 .panel__spacer { flex: 1 1 auto; }
 .tbgroup { display: flex; gap: 1px; }
@@ -132,8 +139,33 @@
 
 /* ── chart ──────────────────────────────────────────────────── */
 .tchart { position: relative; flex: 1 1 auto; min-height: 0; }
-.tchart__canvas { display: block; width: 100%; height: 100%; }
+.tchart__canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
 .tchart__empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--color-fog-dim); font-size: 0.75rem; }
+
+/* OHLC readout strip above the chart */
+.tread {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.24rem 0.6rem;
+  border-bottom: 1px solid var(--edge);
+  background: color-mix(in oklab, var(--cell) 88%, var(--cell-2));
+  font-size: 0.66rem;
+  color: var(--color-fog);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.tread__t { color: var(--color-fog-dim); font-variant-numeric: tabular-nums; }
+.tread__k { color: var(--color-fog-dim); letter-spacing: 0.06em; }
+.tread__v { color: var(--color-snow); font-variant-numeric: tabular-nums; transition: color 0.25s; }
+.tread__v.up { color: var(--color-bull); }
+.tread__v.down { color: var(--color-bear); }
+.tread__v.dimv { color: var(--color-fog); }
+.tread__sep { width: 1px; height: 12px; background: var(--edge-2); }
+.tread__hover { margin-inline-start: auto; color: var(--color-gold-bright); font-size: 0.56rem; letter-spacing: 0.16em; text-transform: uppercase; animation: fadein 0.18s ease-out; }
+[dir="rtl"] .tread__hover { letter-spacing: 0; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
 
 /* ── quote strip ────────────────────────────────────────────── */
 .panel--quote { flex: 0 0 auto; }
@@ -237,6 +269,38 @@
 .term__foot-right { display: flex; align-items: center; gap: 1rem; }
 .term__back { color: var(--color-fog); text-decoration: none; }
 .term__back:hover { color: var(--color-gold-bright); }
+
+/* ── motion: entrance + value changes ───────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .panel { animation: panelin 0.34s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+  .panel:nth-child(2) { animation-delay: 0.04s; }
+  .panel:nth-child(3) { animation-delay: 0.08s; }
+  .panel:nth-child(4) { animation-delay: 0.12s; }
+  .term__side .panel { animation-name: railin; }
+  .qcell { animation: cellin 0.3s ease-out both; }
+  .qcell:nth-child(2) { animation-delay: 0.03s; }
+  .qcell:nth-child(3) { animation-delay: 0.06s; }
+  .qcell:nth-child(4) { animation-delay: 0.09s; }
+  .qcell:nth-child(5) { animation-delay: 0.12s; }
+  .qcell:nth-child(6) { animation-delay: 0.15s; }
+}
+@keyframes panelin { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes railin { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
+@keyframes cellin { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+[dir="rtl"] .term__side .panel { animation-name: railinRtl; }
+@keyframes railinRtl { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+
+/* numbers that change pulse their colour */
+.row2__v, .reading__v, .level__val, .qv { transition: color 0.25s ease-out; }
+.row2:hover { background: color-mix(in oklab, var(--edge) 55%, transparent); }
+.level:hover, .reading:hover { background: color-mix(in oklab, var(--edge) 45%, transparent); }
+.setup__head .tag { transition: transform 0.18s ease-out; }
+.setup__head .tag:hover { transform: translateY(-1px); }
+.chip { transition: color 0.15s, border-color 0.15s; }
+.chip:hover { color: var(--color-snow); border-color: var(--color-gold); }
+.tbtn:active { transform: translateY(1px); }
+.dr__mark { transition: inset-inline-start 0.5s cubic-bezier(0.22, 0.61, 0.36, 1); }
+.dr__fill { transition: width 0.5s cubic-bezier(0.22, 0.61, 0.36, 1); }
 
 /* ── responsive: collapse the rail, allow internal scroll ───── */
 @media (max-width: 1180px) {

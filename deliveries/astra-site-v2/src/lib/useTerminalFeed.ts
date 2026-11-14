@@ -1,18 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Analysis, SourceHealth, Timeframe } from "@/lib/terminal-types";
+import type { Analysis, Quote, SourceHealth, Timeframe } from "@/lib/terminal-types";
 
 type FeedState = {
   data: Analysis | null;
   sources: SourceHealth[] | null;
+  quote: Quote | null;
   loading: boolean;
   error: string | null;
   updatedAt: string | null;
   live: boolean;
 };
 
-const POLL_MS = 20000;
+const POLL_MS = 20000;      // full analysis (candles, zones, setup)
+const QUOTE_MS = 4000;      // real-time price tick
 
 /**
  * Client feed for the terminal. Fetches through the site's own /api/terminal
@@ -24,6 +26,7 @@ export function useTerminalFeed(tf: Timeframe, initial: Analysis | null) {
   const [state, setState] = useState<FeedState>({
     data: initial,
     sources: null,
+    quote: null,
     loading: initial === null,
     error: null,
     updatedAt: initial?.generated_at ?? null,
@@ -44,14 +47,15 @@ export function useTerminalFeed(tf: Timeframe, initial: Analysis | null) {
       const sources = sRes.ok
         ? ((await sRes.json()) as { sources?: SourceHealth[] }).sources ?? null
         : null;
-      setState({
+      setState((s) => ({
+        ...s,
         data: analysis,
         sources,
         loading: false,
         error: null,
         updatedAt: analysis.generated_at ?? new Date().toISOString(),
         live: analysis.source === "live" && !(analysis as { stale?: boolean }).stale,
-      });
+      }));
     } catch (e) {
       setState((s) => ({
         ...s,
@@ -61,12 +65,24 @@ export function useTerminalFeed(tf: Timeframe, initial: Analysis | null) {
     }
   }, []);
 
+  // Fast price tick, independent of the heavier analysis poll.
+  const loadQuote = useCallback(async () => {
+    try {
+      const r = await fetch(`/api/terminal?path=quote`, { cache: "no-store" });
+      if (!r.ok) return;
+      const q = (await r.json()) as Quote;
+      if (q && typeof q.mid === "number") setState((s) => ({ ...s, quote: q }));
+    } catch {
+      /* keep the last good quote */
+    }
+  }, []);
+
   // Reload whenever the timeframe changes.
   useEffect(() => {
     void load(tf);
   }, [tf, load]);
 
-  // Poll on an interval; pause while the tab is hidden to spare the engine.
+  // Poll the full analysis on an interval; pause while the tab is hidden.
   useEffect(() => {
     const id = window.setInterval(() => {
       if (document.visibilityState === "visible") void load(tfRef.current);
@@ -81,6 +97,25 @@ export function useTerminalFeed(tf: Timeframe, initial: Analysis | null) {
     };
   }, [load]);
 
-  const retry = useCallback(() => void load(tfRef.current), [load]);
+  // Poll the live quote faster; also pause while hidden.
+  useEffect(() => {
+    void loadQuote();
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") void loadQuote();
+    }, QUOTE_MS);
+    const onVis = () => {
+      if (document.visibilityState === "visible") void loadQuote();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [loadQuote]);
+
+  const retry = useCallback(() => {
+    void load(tfRef.current);
+    void loadQuote();
+  }, [load, loadQuote]);
   return { ...state, retry };
 }

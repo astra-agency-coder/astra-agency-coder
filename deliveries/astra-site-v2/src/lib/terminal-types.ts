@@ -97,6 +97,22 @@ export type Analysis = {
   generated_at?: string;
 };
 
+export type Quote = {
+  symbol?: string;
+  bid?: number;
+  ask?: number;
+  mid?: number;
+  spread?: number;
+  high?: number;
+  low?: number;
+  direction?: string;
+  dayDiffPercent?: number;
+  marketState?: string;
+  quoteAgeSeconds?: number;
+  source?: string;
+  timestamp?: string;
+};
+
 export type SourceHealth = {
   name: string;
   ok: boolean;

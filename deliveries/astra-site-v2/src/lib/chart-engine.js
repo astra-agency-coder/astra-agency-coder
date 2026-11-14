@@ -334,6 +334,14 @@ export class ChartDeck {
     this._tooltipRect = null;
     this._crosshairIndex = null;
 
+    // live-tick state (see setLive / _drawLivePrice)
+    this._live = null;           // {price, ts} last seen tick, for the pulse marker
+    this._livePulse = 0;         // 0..1 pulse phase, advanced only while animating
+    this._flash = null;          // {price, t0, dir} brief flash after a price change
+    this._animating = false;     // true while a rAF loop is driving redraws
+    this._animUntil = 0;         // timestamp until which the anim loop keeps going
+    this._onReadout = null;      // optional callback for external OHLC readouts
+
     this._onWheel = (e) => this._handleWheel(e);
     this._onPointerDown = (e) => this._handleDown(e);
     this._onPointerMove = (e) => this._handleMove(e);
@@ -408,6 +416,7 @@ export class ChartDeck {
       tooltipRect: this._tooltipRect ? { ...this._tooltipRect } : null,
       plotRect: this._plot ? { ...this._plot } : null,
       crosshairIndex: this._crosshairIndex,
+      livePrice: this._live ? this._live.price : null,
       dpr: this._dpr,
     };
   }
@@ -484,7 +493,64 @@ export class ChartDeck {
     this.draw();
   }
 
-  clearCrosshair() { this._hover = null; this.draw(); }
+  clearCrosshair() {
+    this._hover = null;
+    if (this._onReadout) this._onReadout(null);
+    this.draw();
+  }
+
+  /* ---------------- live ticks ---------------- */
+
+  /* Register a callback that receives the hovered candle (or null when the
+     pointer leaves), so the shell can render its own OHLC readout. */
+  setReadout(fn) { this._onReadout = typeof fn === 'function' ? fn : null; }
+
+  /* Feed a real-time price. Updates the forming candle's close (and its
+     high/low), flashes on change, and starts a short animation loop so the
+     live marker pulses. Cheap to call every tick: it only animates when the
+     price actually moves. */
+  setLive(price, opts = {}) {
+    if (!Number.isFinite(price)) return;
+    const prev = this._live ? this._live.price : null;
+    const changed = prev == null || Math.abs(prev - price) > 1e-9;
+    this._live = { price, ts: opts.ts ?? Date.now() };
+    if (opts.formCandle !== false) this._applyLiveToFormingCandle(price, opts);
+    if (changed && prev != null) {
+      this._flash = { price, t0: Date.now(), dir: price >= prev ? 1 : -1 };
+    }
+    // Keep the pulse running for a short window after the last tick.
+    this._startAnim(2400);
+  }
+
+  /* Merge a live price into the last (forming) candle so the chart grows in
+     place instead of jumping when the next poll lands. */
+  _applyLiveToFormingCandle(price, opts = {}) {
+    const candles = this._candles;
+    if (!candles || !candles.length) return;
+    const last = candles[candles.length - 1];
+    const barT = opts.barTime;
+    // If the live price belongs to a new bar, don't corrupt the old one.
+    if (barT && last.t && new Date(barT).getTime() > new Date(last.t).getTime()) return;
+    last.c = price;
+    if (price > last.h) last.h = price;
+    if (price < last.l) last.l = price;
+  }
+
+  _startAnim(ms = 700) {
+    this._animUntil = Math.max(this._animUntil || 0, Date.now() + ms);
+    if (this._animating || this._destroyed) return;
+    this._animating = true;
+    const raf = typeof requestAnimationFrame === 'function'
+      ? requestAnimationFrame
+      : (cb) => setTimeout(cb, 16);
+    const step = () => {
+      if (this._destroyed) { this._animating = false; return; }
+      this.draw();
+      if (Date.now() < (this._animUntil || 0)) raf(step);
+      else this._animating = false;
+    };
+    raf(step);
+  }
 
   /* ---------------- internals: data prep ---------------- */
 
@@ -766,7 +832,11 @@ export class ChartDeck {
     this._pointers.delete(e.pointerId);
     this._drag = null;
     this._pinch = null;
-    if (e.pointerType !== 'touch') { this._hover = null; this._schedule(); }
+    if (e.pointerType !== 'touch') {
+      this._hover = null;
+      if (this._onReadout) this._onReadout(null);
+      this._schedule();
+    }
   }
 
   _handleKey(e) {
@@ -1063,16 +1133,8 @@ export class ChartDeck {
     // setup levels (entry / stop / targets)
     this._drawSetupLevels(ctx, L, plot, { yOf, dec });
 
-    // current price line + tag
-    if (typeof d.price === 'number') {
-      const y = Math.round(yOf(d.price)) + 0.5;
-      ctx.strokeStyle = COL.gold;
-      ctx.lineWidth = 1.4;
-      ctx.setLineDash([2, 3]);
-      ctx.beginPath(); ctx.moveTo(plot.x, y); ctx.lineTo(plot.x + plot.w, y); ctx.stroke();
-      ctx.setLineDash([]);
-      this._axisTag(ctx, L, plot, y, d.price.toFixed(2), COL.gold, TOKEN.bgDeep);
-    }
+    // current price line + tag (live, animated when ticks arrive)
+    this._drawLivePrice(ctx, L, plot, { yOf, dec, xOf });
 
     ctx.restore();
 
@@ -1118,6 +1180,59 @@ export class ChartDeck {
       ctx.fillText(label, bx, y);
     }
     ctx.setLineDash([]);
+  }
+
+  /* Animated current-price line: dashed guide, a pulsing dot on the right
+     edge, and a brief directional flash after each tick. Falls back to the
+     last candle close when no live tick has arrived yet. */
+  _drawLivePrice(ctx, L, plot, { yOf, dec, xOf }) {
+    const d = this.data;
+    const candles = this._candles;
+    let price = this._live ? this._live.price : null;
+    if (price == null) {
+      price = (typeof d?.tick?.mid === 'number' && d.tick.mid)
+        || (typeof d?.price === 'number' ? d.price : null)
+        || (candles && candles.length ? candles[candles.length - 1].c : null);
+    }
+    if (!Number.isFinite(price)) return;
+    const y = Math.round(yOf(price)) + 0.5;
+    if (y < plot.y - 1 || y > plot.y + plot.h + 1) return;
+
+    // brief flash band after a price change
+    if (this._flash) {
+      const age = Date.now() - this._flash.t0;
+      if (age < 520) {
+        const a = (1 - age / 520) * 0.16;
+        ctx.fillStyle = hexA(this._flash.dir > 0 ? TOKEN.bull : TOKEN.bear, a);
+        ctx.fillRect(plot.x, y - 7, plot.w, 14);
+      } else {
+        this._flash = null;
+      }
+    }
+
+    // dashed guide line
+    ctx.strokeStyle = COL.gold;
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([2, 3]);
+    ctx.beginPath(); ctx.moveTo(plot.x, y); ctx.lineTo(plot.x + plot.w, y); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // pulsing marker on the last bar's x-position
+    const n = candles ? candles.length : 0;
+    if (n > 0 && xOf) {
+      const mx = xOf(n - 1);
+      if (mx >= plot.x - 2 && mx <= plot.x + plot.w + 2) {
+        const phase = (Date.now() % 1600) / 1600;
+        const r = 2.6 + phase * 4.2;
+        const a = (1 - phase) * 0.5;
+        ctx.fillStyle = hexA(TOKEN.gold, a);
+        ctx.beginPath(); ctx.arc(mx, y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = COL.gold;
+        ctx.beginPath(); ctx.arc(mx, y, 2.6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    this._axisTag(ctx, L, plot, y, price.toFixed(2), COL.gold, TOKEN.bgDeep);
   }
 
   _drawLegend(ctx, L, plot, dec) {
@@ -1377,6 +1492,14 @@ export class ChartDeck {
     }
 
     this._drawTooltip(ctx, L, plot, k, s.dec);
+    if (this._onReadout) {
+      this._onReadout({
+        index: idx,
+        t: k.t, o: k.o, h: k.h, l: k.l, c: k.c, v: +k.v || 0,
+        bull: k.c >= k.o,
+        dec: s.dec,
+      });
+    }
   }
 
   _drawTooltip(ctx, L, plot, k, dec) {
