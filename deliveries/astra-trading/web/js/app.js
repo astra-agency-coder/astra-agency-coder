@@ -213,16 +213,20 @@ function paintStatus() {
   const pill = $('#live-pill');
   const txt = $('#live-text');
   const src = $('#status-source');
+  const meta = src ? src.closest('.meta-line') : null;
+  const setErr = (on) => { if (meta) meta.classList.toggle('error', !!on); };
   if (state.loading && !state.data) {
     pill.classList.remove('stale'); txt.textContent = tr('status.connecting');
-    src.textContent = ''; return;
+    src.textContent = ''; setErr(false); return;
   }
   const d = state.data;
   if (!d) {
     pill.classList.add('stale'); txt.textContent = tr('common.error');
     src.textContent = state.error ? `(${state.error})` : '';
+    setErr(true);
     return;
   }
+  setErr(false);
   const live = d.source === 'live';
   pill.classList.toggle('stale', !live);
   txt.textContent = live ? tr('status.live') : tr('status.fixture');
@@ -348,8 +352,10 @@ function renderReadings() {
 
 /* rolling tape: real recent candles, newest last, duplicated for seamless scroll */
 function renderTicker() {
-  const d = state.data;
+  // v3: the tape strip was removed — the chart's own time axis covers it.
   const track = $('#ticker-track');
+  if (!track) return;
+  const d = state.data;
   if (!d) { track.innerHTML = ''; return; }
   const recent = d.candles.slice(0, 14).reverse();
   const items = recent.map((k, i) => {

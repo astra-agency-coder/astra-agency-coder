@@ -80,12 +80,13 @@ const COL = {
     200: TOKEN.text,
     other: TOKEN.violetDeep,
   },
+  // ~60% lighter than v2 so session tints never compete with the candles
   session: {
-    asia: hexA(TOKEN.text, 0.05),
-    london: hexA(TOKEN.violet, 0.07),
-    london_ny_overlap: hexA(TOKEN.gold, 0.06),
-    new_york: hexA(TOKEN.gold, 0.05),
-    late: hexA(TOKEN.axis, 0.03),
+    asia: hexA(TOKEN.text, 0.02),
+    london: hexA(TOKEN.violet, 0.028),
+    london_ny_overlap: hexA(TOKEN.gold, 0.024),
+    new_york: hexA(TOKEN.gold, 0.02),
+    late: hexA(TOKEN.axis, 0.012),
   },
 };
 
@@ -138,6 +139,61 @@ function priceDecimals(step) {
   if (step >= 0.1) return 2;
   if (step >= 0.01) return 3;
   return 4;
+}
+
+/* ------------------------------------------------------------------ */
+/* zone selection — the deck shows only the levels that matter         */
+/* ------------------------------------------------------------------ */
+
+const ZONE_MAX_PER_SIDE = 4;   // at most 4 supports + 4 resistances
+const ZONE_MERGE_ATR = 0.15;   // merge bands closer than this × ATR
+
+function zoneAtr(d) {
+  const a = d?.zones?.atr ?? d?.atr;
+  return (typeof a === 'number' && isFinite(a) && a > 0) ? a : 0;
+}
+
+/* Collapse overlapping / near-adjacent zones of one kind into single bands. */
+function mergeZones(list, atr) {
+  const src = Array.isArray(list) ? list : [];
+  if (src.length < 2) return src.map((z) => ({ low: z.low, high: z.high, touches: z.touches, strength: z.strength }));
+  const gap = atr * ZONE_MERGE_ATR;
+  const sorted = src.slice().sort((a, b) => a.low - b.low);
+  const out = [];
+  for (const z of sorted) {
+    const cur = out[out.length - 1];
+    if (cur && z.low <= cur.high + gap) {
+      cur.low = Math.min(cur.low, z.low);
+      cur.high = Math.max(cur.high, z.high);
+      cur.touches += (z.touches || 0);
+      cur.strength = Math.max(cur.strength, z.strength || 0);
+    } else {
+      out.push({ low: z.low, high: z.high, touches: z.touches || 0, strength: z.strength || 0 });
+    }
+  }
+  return out;
+}
+
+/* Rank by strength then touches; prefer touches >= 2 unless fewer than `cap`
+   such zones exist, in which case fill the remainder by strength. */
+function selectZones(list, atr, cap = ZONE_MAX_PER_SIDE) {
+  const merged = mergeZones(list, atr);
+  const byRank = (a, b) => (b.strength - a.strength) || (b.touches - a.touches) || (b.high - a.high);
+  const strong = merged.filter((z) => z.touches >= 2).sort(byRank);
+  const out = strong.slice(0, cap);
+  if (out.length < cap) {
+    const rest = merged.filter((z) => z.touches < 2).sort(byRank);
+    out.push(...rest.slice(0, cap - out.length));
+  }
+  return out.slice(0, cap);
+}
+
+/* 1–3 dots: a compact read on zone strength. */
+function strengthDots(strength) {
+  const s = (typeof strength === 'number' && isFinite(strength)) ? strength : 0.5;
+  if (s >= 0.9) return 3;
+  if (s >= 0.6) return 2;
+  return 1;
 }
 
 /* ------------------------------------------------------------------ */
@@ -812,8 +868,9 @@ export class ChartDeck {
     ctx.rect(plot.x, plot.y, plot.w, plot.h);
     ctx.clip();
 
-    // session shading
+    // session shading — slim top strip only, so it never sits behind candles
     if (this.showSessions) {
+      const stripH = Math.max(6, plot.h * 0.06);
       let runStart = this._view.start;
       let cur = sessionOf(candles[runStart].t);
       for (let i = this._view.start + 1; i <= this._view.end; i++) {
@@ -822,34 +879,72 @@ export class ChartDeck {
           const x0 = L.plotLeft + (runStart - this._view.start) * slot;
           const x1 = L.plotLeft + (i - this._view.start) * slot;
           ctx.fillStyle = COL.session[cur] || 'transparent';
-          ctx.fillRect(x0, plot.y, x1 - x0, plot.h);
+          ctx.fillRect(x0, plot.y, x1 - x0, stripH);
           cur = next; runStart = i;
         }
       }
     }
 
-    // support / resistance bands
-    const drawZone = (z, kind) => {
-      const yTop = yOf(z.high), yBot = yOf(z.low);
-      const y = Math.min(yTop, yBot);
-      const hgt = Math.max(2, Math.abs(yBot - yTop));
-      ctx.fillStyle = kind === 'support' ? COL.support : COL.resistance;
-      ctx.fillRect(plot.x, y, plot.w, hgt);
-      ctx.strokeStyle = kind === 'support' ? COL.supportEdge : COL.resistanceEdge;
-      ctx.lineWidth = 1;
-      ctx.setLineDash([]);
-      ctx.globalAlpha = 0.3 + 0.5 * (z.strength ?? 0.5);
-      ctx.beginPath();
-      ctx.moveTo(plot.x, Math.round(y) + 0.5);
-      ctx.lineTo(plot.x + plot.w, Math.round(y) + 0.5);
-      ctx.moveTo(plot.x, Math.round(y + hgt) - 0.5);
-      ctx.lineTo(plot.x + plot.w, Math.round(y + hgt) - 0.5);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    };
-    if (this._overlays.zones) {
-      for (const z of (d.zones?.supports || [])) drawZone(z, 'support');
-      for (const z of (d.zones?.resistances || [])) drawZone(z, 'resistance');
+    // support / resistance zones — only the levels that matter
+    if (this._overlays.zones && d?.zones) {
+      const atr = zoneAtr(d);
+      const price = d.tick?.mid ?? d.price;
+      const drawZone = (z, kind) => {
+        const sup = kind === 'support';
+        const yTop = yOf(z.high), yBot = yOf(z.low);
+        const y = Math.min(yTop, yBot);
+        const hgt = Math.max(2, Math.abs(yBot - yTop));
+        // nearest edge to price is the level that matters
+        const nearY = (typeof price === 'number')
+          ? (Math.abs(price - z.high) <= Math.abs(price - z.low) ? yOf(z.high) : yOf(z.low))
+          : y;
+        const dir = (typeof price === 'number' && nearY > yOf((z.high + z.low) / 2)) ? 1 : -1;
+
+        // soft gradient fill that fades away from price
+        const grad = ctx.createLinearGradient(0, nearY, 0, nearY + dir * (hgt + 18));
+        const base = sup ? COL.support : COL.resistance;
+        grad.addColorStop(0, base);
+        grad.addColorStop(1, hexA(sup ? TOKEN.bull : TOKEN.bear, 0));
+        ctx.fillStyle = grad;
+        ctx.fillRect(plot.x, Math.min(nearY, nearY + dir * (hgt + 18)), plot.w, Math.abs(hgt + 18));
+
+        // single crisp edge line at the nearest edge
+        ctx.strokeStyle = sup ? COL.supportEdge : COL.resistanceEdge;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 0.45 + 0.45 * (z.strength ?? 0.5);
+        const edgeY = Math.round(nearY) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(plot.x, edgeY);
+        ctx.lineTo(plot.x + plot.w, edgeY);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // right-edge level label + strength dots
+        const dots = strengthDots(z.strength);
+        const lvl = (z.high === z.low) ? z.high : (Math.abs(price - z.high) <= Math.abs(price - z.low) ? z.high : z.low);
+        const lbl = lvl.toFixed(dec);
+        ctx.font = PRICE_FONT;
+        ctx.textBaseline = 'middle';
+        const dotW = dots * 4;
+        const pad = 4;
+        const tw = ctx.measureText(lbl).width + dotW + pad * 2;
+        const bx = L.rtl ? plot.x + 2 : plot.x + plot.w - tw - 2;
+        ctx.fillStyle = hexA(TOKEN.bgDeep, 0.72);
+        ctx.fillRect(bx, edgeY - 8, tw, 16);
+        ctx.fillStyle = sup ? COL.supportEdge : COL.resistanceEdge;
+        if (L.rtl) {
+          ctx.textAlign = 'left';
+          ctx.fillText(lbl, bx + pad, edgeY);
+          for (let k = 0; k < dots; k++) ctx.fillRect(bx + pad + ctx.measureText(lbl).width + 3 + k * 4, edgeY - 1.5, 2.5, 3);
+        } else {
+          ctx.textAlign = 'left';
+          ctx.fillText(lbl, bx + pad, edgeY);
+          for (let k = 0; k < dots; k++) ctx.fillRect(bx + pad + ctx.measureText(lbl).width + 3 + k * 4, edgeY - 1.5, 2.5, 3);
+        }
+      };
+      for (const z of selectZones(d.zones.supports, atr)) drawZone(z, 'support');
+      for (const z of selectZones(d.zones.resistances, atr)) drawZone(z, 'resistance');
     }
 
     // grid + price labels
@@ -867,8 +962,8 @@ export class ChartDeck {
       else { ctx.textAlign = 'left'; ctx.fillText(t.toFixed(dec), plot.x + plot.w + 6, y); }
     }
 
-    // candles
-    const bodyW = Math.max(1, Math.min(slot * 0.68, 15));
+    // candles — 1px minimum gap between bodies at every zoom level
+    const bodyW = Math.max(1, Math.min(Math.round(slot * 0.62), 18, Math.max(1, slot - 1)));
     const isForming = (i) => i === this._candles.length - 1;
     let drawn = 0;
     for (let i = this._view.start; i < this._view.end; i++) {

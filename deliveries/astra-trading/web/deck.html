@@ -48,22 +48,19 @@
         <div class="card">
           <div class="card-head">
             <span class="card-title" data-i18n="chart.title">XAUUSD — Gold / US Dollar</span>
-            <span class="spacer"></span>
-            <label class="row gap2 sess-toggle" style="font-size:12px;color:var(--on-subtle)">
-              <input type="checkbox" id="toggle-sessions" checked>
-              <span data-i18n="chart.legend.session">Session shading</span>
-            </label>
           </div>
 
-          <div class="card-body" style="padding-bottom:0">
+          <div class="card-body price-block">
             <div class="row between">
               <div id="price-head"></div>
               <div class="row gap2">
                 <div class="tf-switch" id="tf-switch" role="group" data-i18n-aria="tf.label" aria-label="Timeframe"></div>
-                <button class="btn btn-ghost btn-sm" id="retry-btn" type="button" data-i18n="common.retry">Retry</button>
               </div>
             </div>
-            <div class="stat-sub" id="status-source" style="margin-top:6px"></div>
+            <div class="meta-line">
+              <span id="status-source" class="stat-sub"></span>
+              <button class="btn btn-ghost btn-sm btn-retry" id="retry-btn" type="button" data-i18n="common.retry">Retry</button>
+            </div>
             <div class="day-range" id="day-range" hidden></div>
           </div>
 
@@ -80,12 +77,16 @@
               <button class="tb-toggle" data-ind="rsi" type="button" aria-pressed="true" data-i18n="chart.ind.rsi">RSI</button>
               <button class="tb-toggle" data-ind="macd" type="button" aria-pressed="false" data-i18n="chart.ind.macd">MACD</button>
             </div>
-            <span class="spacer"></span>
+            <span class="tb-sep" aria-hidden="true"></span>
             <div class="tb-group" role="group" data-i18n-aria="chart.overlays" aria-label="Overlays">
               <button class="tb-toggle" data-ov="zones" type="button" aria-pressed="true" data-i18n="chart.ind.zones">Zones</button>
               <button class="tb-toggle" data-ov="liquidity" type="button" aria-pressed="true" data-i18n="chart.ind.liquidity">Liquidity</button>
+              <label class="tb-toggle sess-toggle" data-i18n-title="chart.legend.session" title="Session shading">
+                <input type="checkbox" id="toggle-sessions" checked>
+                <span data-i18n="chart.legend.session">Session shading</span>
+              </label>
             </div>
-            <span class="tb-sep" aria-hidden="true"></span>
+            <span class="spacer"></span>
             <button class="tb-btn" id="chart-full" type="button" data-i18n-title="chart.fullscreen" title="Fullscreen" aria-label="Fullscreen" aria-pressed="false">⤢</button>
           </div>
 
@@ -102,10 +103,6 @@
             <span class="legend-item"><span class="swatch band-res"></span><span data-i18n="chart.legend.resistance">Resistance zone</span></span>
             <span class="legend-item"><span class="swatch line-liq"></span><span data-i18n="chart.legend.liquidity">Liquidity</span></span>
             <span class="legend-item"><span class="swatch line-price"></span><span data-i18n="chart.legend.price">Current price</span></span>
-          </div>
-
-          <div class="ticker" aria-hidden="true">
-            <div class="ticker-track" id="ticker-track"></div>
           </div>
         </div>
 
