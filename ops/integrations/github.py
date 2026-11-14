@@ -62,6 +62,17 @@ def repo_exists(full_name: str) -> bool:
     return code == 200
 
 
+def has_write_token() -> bool:
+    """True only when the Owner-provided write-capable token is available.
+
+    The runtime GITHUB_TOKEN is read-only and — critically — cannot see private
+    repositories at all: a GET on a private repo it cannot read returns 404,
+    which is indistinguishable from "does not exist". Without a write token we
+    therefore must never conclude a department repo is missing.
+    """
+    return bool(_secrets.resolve("GITHUB_TOKEN_WRITE"))
+
+
 def list_repos() -> list[dict]:
     code, d = _req("/user/repos?per_page=100&affiliation=owner")
     if code != 200 or not isinstance(d, list):

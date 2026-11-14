@@ -538,6 +538,42 @@
       "created_at": "2026-11-13T20:21:02Z",
       "updated_at": "2026-11-13T20:21:02Z",
       "notes": "recovered by heal"
+    },
+    "eng-chart-deck": {
+      "name": "eng-chart-deck",
+      "role": "Engineering specialist",
+      "department": "Engineering",
+      "reports_to": "astra-cto",
+      "tools": [
+        "terminal",
+        "file_editor",
+        "task_tracker",
+        "grep",
+        "glob"
+      ],
+      "model": "inherit",
+      "status": "active",
+      "created_at": "2026-11-14T07:07:04Z",
+      "updated_at": "2026-11-14T07:07:04Z",
+      "notes": "definition at .agents/agents/eng-chart-deck.md"
+    },
+    "eng-data-api": {
+      "name": "eng-data-api",
+      "role": "Engineering specialist",
+      "department": "Engineering",
+      "reports_to": "astra-cto",
+      "tools": [
+        "terminal",
+        "file_editor",
+        "task_tracker",
+        "grep",
+        "glob"
+      ],
+      "model": "inherit",
+      "status": "active",
+      "created_at": "2026-11-14T07:07:04Z",
+      "updated_at": "2026-11-14T07:07:04Z",
+      "notes": "definition at .agents/agents/eng-data-api.md"
     }
   }
 }

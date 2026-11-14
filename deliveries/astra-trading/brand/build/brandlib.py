@@ -204,7 +204,9 @@ _INGOT_V2 = {
     "H": 1000.0,      # design height
     "b0": 556.0,      # bullion (right leg) left edge
     "bw": 208.0,      # bullion width
-    "W": 188.0,       # diagonal leg horizontal width (=> even optical weight)
+    "W": 226.0,       # diagonal leg horizontal width. Set to bw*hypot(S,H)/H so
+                      # the leg's PERPENDICULAR (optical) width equals the
+                      # bullion's 208 u — true even stroke weight, no taper.
     "S": 424.0,       # diagonal leg horizontal run (top->bottom)
     "bar_y": 500.0,   # crossbar centre height (optical centre of the letter)
     "bar_t": 62.0,    # crossbar thickness
@@ -239,9 +241,11 @@ def ingot_a_paths(S: float = 512.0, geom: dict | None = None):
     over = g["bar_over"]
     cc = g["chamfer"]
 
-    # diagonal leg — flat crown, outer top-left corner bevelled
-    left = Polygon([(b0 - W + cc, 0.0), (b0, 0.0), (b0 - run, H), (b0 - W - run, H),
-                    (b0 - W, cc)])
+    # diagonal leg — flat crown, outer top-left corner bevelled. The outer edge
+    # is kept PARALLEL to the inner edge so the stroke has one constant
+    # perpendicular width (no taper), and W is chosen so that width == bw.
+    left = Polygon([(b0, 0.0), (b0 - W + cc, 0.0), (b0 - W - run * cc / H, cc),
+                    (b0 - W - run, H), (b0 - run, H)])
     # bullion (right leg) — top-right corner bevelled (the ingot read)
     bull = Polygon([(b0, 0.0), (b1 - cc, 0.0), (b1, cc), (b1, H), (b0, H)])
     # crossbar / gauge tick: left end flush with the leg's outer edge at its

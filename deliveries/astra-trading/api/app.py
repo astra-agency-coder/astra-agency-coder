@@ -34,6 +34,24 @@ sys.path.insert(0, str(ROOT / "engine"))
 
 import analysis as A  # noqa: E402
 
+try:  # indicator math lives in engine/indicators.py (pure Python)
+    import indicators as IND  # noqa: E402
+except Exception:  # noqa: BLE001 — degrade gracefully; endpoints report empty
+    IND = None
+
+try:  # per-source health tracker (engine/source_health.py)
+    from source_health import TRACKER as SOURCES  # noqa: E402
+except Exception:  # noqa: BLE001
+    SOURCES = None
+
+from dataclasses import asdict  # noqa: E402
+
+# Data sources tracked for provenance on /api/health/sources. Named by role,
+# not vendor: `fetch_history` transparently falls back from Yahoo to BiQuote, so
+# a vendor name could assert health that isn't true.
+SOURCE_OHLCV = "ohlcv"   # OHLCV feed: fetch_history (long) → fetch_candles (short)
+SOURCE_QUOTE = "quote"   # live tick: fetch_tick
+
 
 def _load_astra_secrets():
     """Load ops/secrets.py under a private name.
@@ -191,6 +209,11 @@ class ContactIn(BaseModel):
 async def lifespan(app: FastAPI):
     app.state.started = datetime.now(timezone.utc)
     app.state.rate = {}
+    if SOURCES is not None:
+        # Seed the sources so the deck's provenance card has rows before the
+        # first fetch, with an honest "not yet checked" (ok=None) status.
+        for name in (SOURCE_OHLCV, SOURCE_QUOTE):
+            SOURCES.register(name)
     yield
 
 
@@ -263,37 +286,164 @@ def version():
 
 
 # ---------------------------- market data ---------------------------------- #
+def _record_source(name: str, ok: bool, latency_ms: float | None = None, error=None) -> None:
+    """Record a data-source outcome for /api/health/sources (no-op if absent)."""
+    if SOURCES is not None:
+        SOURCES.record(name, ok, latency_ms, error=error)
+
+
+def _fetch_history(symbol: str, tf: str):
+    from market import fetch_history
+    return fetch_history(symbol, tf, ttl=1800)
+
+
+def _fetch_candles(symbol: str, tf: str, count: int):
+    from market import fetch_candles
+    return fetch_candles(symbol, tf, count)
+
+
+def _fetch_tick(symbol: str):
+    from market import fetch_tick
+    return fetch_tick(symbol)
+
+
+def _load_candles(symbol: str, tf: str, count: int) -> list:
+    """Candles for the indicator/chart routes, newest-first, with health timing.
+
+    Mirrors `analysis.analyse`: prefer the long history (so EMA200 is real), fall
+    back to the short feed. A failure from *both* propagates so the route can
+    return an honest 503 rather than inventing candles.
+    """
+    t0 = time.perf_counter()
+    try:
+        candles = A._clean(_fetch_history(symbol, tf)) or A._clean(_fetch_candles(symbol, tf, count))
+    except Exception as e:  # noqa: BLE001
+        _record_source(SOURCE_OHLCV, False, (time.perf_counter() - t0) * 1000.0, error=e)
+        raise
+    _record_source(SOURCE_OHLCV, bool(candles), (time.perf_counter() - t0) * 1000.0,
+                   error=None if candles else "empty feed")
+    return candles[:count]
+
+
+def _close_vol(c) -> tuple[float, float]:
+    """(close, volume) from a Candle object or an ``asdict``-style mapping."""
+    if isinstance(c, dict):
+        return float(c.get("c") or 0.0), float(c.get("v") or 0.0)
+    return float(c.c), float(getattr(c, "v", 0.0) or 0.0)
+
+
+def _compute_indicators(candles) -> dict:
+    """Indicator block aligned index-for-index with `candles` (newest-first).
+
+    `candles` are newest-first; the math runs oldest-first and the result is
+    reversed so that `values[i]` always corresponds to `candles[i]`. Accepts
+    Candle objects (from market.py) or dicts (from analysis.analyse).
+    """
+    empty = {"ema": {"21": [], "50": [], "200": []},
+             "rsi": {"period": 14, "values": []},
+             "macd": {"macd": [], "signal": [], "hist": []},
+             "atr": [], "volume_ma": []}
+    if IND is None or not candles:
+        return empty
+    chrono = list(reversed(candles))
+    closes, vols = [], []
+    for c in chrono:
+        cl, v = _close_vol(c)
+        closes.append(cl)
+        vols.append(v)
+
+    def asc(seq):
+        return list(reversed(seq))
+
+    macd_line, signal_line, hist = IND.macd(closes)
+    return {
+        "ema": {str(p): asc(IND.ema(closes, p)) for p in (21, 50, 200)},
+        "rsi": {"period": 14, "values": asc(IND.rsi(closes, 14))},
+        "macd": {"macd": asc(macd_line), "signal": asc(signal_line), "hist": asc(hist)},
+        "atr": asc(IND.atr(chrono, 14)),
+        "volume_ma": asc(IND.volume_ma(vols, 20)),
+    }
+
+
 @app.get("/api/analysis")
 def get_analysis(tf: str = Query("1h"), symbol: str = Query("XAUUSD"), count: int = Query(300, ge=60, le=1000)):
     rate_limit("analysis", 120)
     if tf not in ("1m", "5m", "15m", "30m", "1h", "4h", "1d"):
         raise HTTPException(400, "unsupported timeframe")
+    t0 = time.perf_counter()
     try:
         payload = A.analyse(symbol, tf, count)
     except Exception as e:  # noqa: BLE001
+        _record_source(SOURCE_OHLCV, False, (time.perf_counter() - t0) * 1000.0, error=e)
         raise HTTPException(503, f"analysis unavailable: {e}")
+    candles = payload.get("candles") or []
+    _record_source(SOURCE_OHLCV, bool(candles), (time.perf_counter() - t0) * 1000.0,
+                   error=None if candles else "empty feed")
+    # one request powers the whole deck: attach the aligned indicator block
+    payload["indicators"] = _compute_indicators(candles)
     # the deck reads bid/ask + provenance from the same payload
     try:
-        from market import fetch_tick
-        t = fetch_tick(symbol)
+        t = _fetch_tick(symbol)
+        _record_source(SOURCE_QUOTE, True)
         payload["tick"] = {"bid": t.get("bid"), "ask": t.get("ask"),
                            "mid": t.get("mid"), "spread": t.get("spread"),
                            "source": t.get("source"), "ts": t.get("timestamp")}
         payload["source"] = "live"
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
+        _record_source(SOURCE_QUOTE, False, error=e)
         payload["tick"] = None
         payload["source"] = "engine"
     return payload
 
 
+@app.get("/api/candles")
+def get_candles(tf: str = Query("1h"), symbol: str = Query("XAUUSD"), count: int = Query(300, ge=2, le=2000)):
+    """Raw OHLCV only, so the chart can page history without recomputing analysis."""
+    rate_limit("candles", 240)
+    if tf not in ("1m", "5m", "15m", "30m", "1h", "4h", "1d"):
+        raise HTTPException(400, "unsupported timeframe")
+    try:
+        candles = _load_candles(symbol, tf, count)
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(503, f"candles unavailable: {e}")
+    if not candles:
+        raise HTTPException(503, "no candles available")
+    return {"symbol": symbol, "timeframe": tf, "candles": [asdict(c) for c in candles]}
+
+
+@app.get("/api/indicators")
+def get_indicators(tf: str = Query("1h"), symbol: str = Query("XAUUSD"), count: int = Query(300, ge=60, le=2000)):
+    rate_limit("indicators", 240)
+    if tf not in ("1m", "5m", "15m", "30m", "1h", "4h", "1d"):
+        raise HTTPException(400, "unsupported timeframe")
+    try:
+        candles = _load_candles(symbol, tf, count)
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(503, f"indicators unavailable: {e}")
+    if not candles:
+        raise HTTPException(503, "no candles available")
+    block = _compute_indicators(candles)
+    return {"symbol": symbol, "timeframe": tf, **block}
+
+
+@app.get("/api/health/sources")
+def health_sources():
+    """Per-source provenance for the deck. Never invents a healthy status."""
+    if SOURCES is None:
+        return {"sources": [], "note": "source tracker unavailable"}
+    return {"sources": SOURCES.snapshot()}
+
+
 @app.get("/api/quote")
 def get_quote(symbol: str = Query("XAUUSD")):
     rate_limit("quote", 240)
-    from market import fetch_tick
+    t0 = time.perf_counter()
     try:
-        t = fetch_tick(symbol)
+        t = _fetch_tick(symbol)
     except Exception as e:  # noqa: BLE001
+        _record_source(SOURCE_QUOTE, False, (time.perf_counter() - t0) * 1000.0, error=e)
         raise HTTPException(503, f"quote unavailable: {e}")
+    _record_source(SOURCE_QUOTE, True, (time.perf_counter() - t0) * 1000.0)
     return {"symbol": t.get("symbol"), "bid": t.get("bid"), "ask": t.get("ask"),
             "mid": t.get("mid"), "spread": t.get("spread"),
             "high": t.get("high"), "low": t.get("low"),
@@ -305,6 +455,11 @@ def get_quote(symbol: str = Query("XAUUSD")):
 @app.get("/api/track-record")
 def track_record():
     rate_limit("tr", 120)
+    if not SUPABASE_URL:
+        # No database: there is no track record yet. Return an explicit empty,
+        # clearly-labelled state instead of a 503 (and never invented numbers).
+        return {"wins": 0, "losses": 0, "breakevens": 0, "open": 0, "total": 0,
+                "avg_r": None, "available": False, "reason": "store not configured"}
     try:
         rows = sb_get("track_record", "select=*", secret=True)
     except Exception as e:  # noqa: BLE001
@@ -423,7 +578,9 @@ def verify_trc20(tx_hash: str, to_address: str, min_amount: float = 0.0) -> dict
 def verify_payment(body: PaymentIn):
     rate_limit("pay_verify", 30)
     if not WALLET_TRC20:
-        raise HTTPException(503, "collection wallet not configured")
+        # No receive wallet configured yet: we cannot verify anything, so we
+        # must NOT claim success. Report honestly rather than 500.
+        return {"verified": False, "reason": "collection wallet not configured"}
     try:
         res = verify_trc20(body.tx_hash, WALLET_TRC20)
     except Exception as e:  # noqa: BLE001
@@ -493,14 +650,63 @@ def _days_left(row: dict) -> int:
     return max(0, math.ceil(seconds_left / 86400))
 
 
+# Local entitlement store — used ONLY when Supabase is not configured. It keeps
+# the same semantics as the SQL RPC (trial start on first use, paid coverage
+# wins over the trial window) so behaviour does not depend on the backend. When
+# Supabase IS configured it remains the single source of truth.
+_STATE_DIR = Path(os.environ.get("ASTRA_STATE_DIR", "/tmp/astra-state"))
+_ENT_FILE = _STATE_DIR / "entitlements.json"
+
+
+def _local_entitlement(token_hash: str) -> dict:
+    _STATE_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        store = json.loads(_ENT_FILE.read_text())
+    except (OSError, ValueError):
+        store = {}
+    now = datetime.now(timezone.utc)
+    row = store.get(token_hash)
+    if row is None:
+        row = {"status": "trialing", "plan": "trial",
+               "trial_started_at": now.isoformat(),
+               "trial_ends_at": (now + timedelta(days=TRIAL_DAYS)).isoformat(),
+               "paid_until": None}
+    # expire a trial whose window has passed with no paid coverage
+    paid_until = row.get("paid_until")
+    if (row["status"] == "trialing" and row.get("trial_ends_at")
+            and datetime.fromisoformat(row["trial_ends_at"]) < now
+            and not (paid_until and datetime.fromisoformat(paid_until) > now)):
+        row["status"] = "expired"
+    store[token_hash] = row
+    try:
+        tmp = _ENT_FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(store))
+        tmp.replace(_ENT_FILE)
+    except OSError:
+        pass
+    trial_live = (row.get("trial_ends_at")
+                  and datetime.fromisoformat(row["trial_ends_at"]) > now)
+    paid_live = paid_until and datetime.fromisoformat(paid_until) > now
+    row["active"] = row["status"] == "active" or bool(trial_live) or bool(paid_live)
+    return row
+
+
 @app.get("/api/v1/entitlement")
 def get_entitlement(request: Request):
     """Resolve (and on first use, start) the caller's trial. Server-side truth."""
     tok = _device_token(request)
-    rows = sb_rpc("ensure_entitlement", {"p_token_hash": _token_hash(tok)})
-    row = rows[0] if isinstance(rows, list) and rows else (rows or {})
-    if not row:
-        raise HTTPException(503, "entitlement unavailable")
+    th = _token_hash(tok)
+    if not SUPABASE_URL:
+        # No database configured: fall back to the local store so the deck can
+        # render honestly instead of 500ing. Reported as backend="local".
+        row = _local_entitlement(th)
+        backend = "local"
+    else:
+        rows = sb_rpc("ensure_entitlement", {"p_token_hash": th})
+        row = rows[0] if isinstance(rows, list) and rows else (rows or {})
+        if not row:
+            raise HTTPException(503, "entitlement unavailable")
+        backend = "supabase"
     return {
         "status": row.get("status"),
         "plan": row.get("plan"),
@@ -510,6 +716,7 @@ def get_entitlement(request: Request):
         "days_left": _days_left(row),
         "active": bool(row.get("active")),
         "trial_days": TRIAL_DAYS,
+        "backend": backend,
     }
 
 

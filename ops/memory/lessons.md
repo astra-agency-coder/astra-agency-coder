@@ -305,3 +305,28 @@ Two brand bugs survived review because nobody measured the *output*:
 Rule: after generating any asset, parse the emitted file and assert the property
 you care about (here: equal margins on both axes, measured from the path data).
 A generator that "looks right" in code can still ship a wrong artefact.
+
+## 2026-11-14 — Runtime recycle wipes local-only state (deploy keys, ssh)
+
+**What happened.** The Astra Trading runtime was recycled overnight. After it came
+back, `~/.astra/keys/` (the per-manager scoped deploy keys) was gone and
+`ssh`/`ssh-keygen` were no longer installed. The runtime secret store
+(`/api/settings/secrets`) was also empty, so the deploy-key backups written there
+by `provision_access.py` did not survive either. `ops/tests` T11 consequently
+failed with `managers=0/10`.
+
+**Rule.** Anything that lives ONLY under `$HOME` or in the runtime secret store is
+ephemeral. Durable company state must be reproducible from the repository (a
+script + a recorded, verified status file), never only from local files.
+
+**Fix applied.**
+- Reinstalled `openssh-client` (now present).
+- Hardened `ops/provision_repos.py`: it now REFUSES to run without a
+  write-capable token (`GITHUB_TOKEN_WRITE`) and never writes the record on
+  `--dry-run`. The read-only runtime token cannot see private repos, so a 404 is
+  not evidence that a repo is missing.
+- Restored `company/departments/repos.json` to its verified state (10/10 private).
+
+**Still open.** The 10 department repos exist and are private, but the scoped
+manager deploy keys must be re-issued with a write-capable token; that is a
+NEEDS OWNER ACTION item (see report).

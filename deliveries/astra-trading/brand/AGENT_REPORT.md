@@ -71,3 +71,93 @@ Fixed defects, all now measured:
 - Silhouette sampled row-by-row: joined crown, two legs with a counter, crossbar,
   two feet — a readable "A" at 16/32/48/96/160 px.
 - `brand-sheet.png` renders at the documented 2000 × 3000.
+
+---
+
+# Addendum — second pass by `astra-brand-designer` (2026-11-13 21:xx)
+
+This addendum is appended by a later run. It records a **concurrency collision**
+and the one real geometry fix that came out of it. Read the v2 section above for
+the mark's design intent; this section is the honest status of the *files now on
+disk*.
+
+## What happened
+
+1. **STEP 1 (this run)** — the task said to run `python3 tools/make_brand_sheet.py`
+   and copy `brand/brand-sheet.png` to `brand/brand-sheet-v2.png`. That generator
+   **existed when the run started** and produced a valid board, so STEP 1's
+   guarantee (a deliverable on disk) was met.
+2. **A concurrent run** (commits `4eb37f2`, `86f598a`, `eb419aa`, 20:58–21:01)
+   then shipped a "v2 Ingot A" board, **deleted `tools/make_brand_sheet.py`**, and
+   made `brand/build/build_brand.py` + `brand/build/brandlib.py` canonical. It also
+   overwrote this `AGENT_REPORT.md` and `CRITIQUE.md`.
+3. After that, the task's STEP 4 instruction (`python3 tools/make_brand_sheet.py`)
+   is **no longer runnable** — the file is gone. The canonical regenerate command is
+   now `python3 brand/build/build_brand.py`. I used that instead.
+
+## STEP 2 — critique
+
+`CRITIQUE.md` now carries **both**: the original measured critique of the **v1**
+mark (12 bullets) and a new **v2 addendum** naming the two defects that survived
+into the first v2. The critique is honest, not flattering.
+
+## STEP 3 — mark geometry improvement (the real work)
+
+I did **not** re-invent the mark. I measured the v2 that was already on disk and
+found a genuine, provable defect the v2 report had mis-stated as fixed:
+
+- **The diagonal leg was 25 % too light.** The bullion is vertical, so its
+  horizontal width (208 u) equals its optical width. The leg is diagonal, so a
+  horizontal width of 188 u yields a *perpendicular* width of only **155.9 u**.
+  The v2 report's "weight-matched (184 vs 208)" compared horizontal measures.
+- **The leg also tapered**: its inner and outer edges had different slopes.
+
+**Fix (minimal, at source in `brand/build/brandlib.py`):**
+
+- `W` 188 → **226** (`= bw·hypot(S,H)/H`), so the leg's perpendicular width is
+  **208.0 u = the bullion width** — true even stroke weight.
+- The leg's outer edge is now **parallel** to its inner edge (no taper); the crown
+  chamfer is preserved.
+
+Verified by rasterising `logo-mark.svg` at 512 px: the leg now measures a constant
+**103–104 px** at every height (was 85–105 px, tapering) against the bullion's
+**95 px**; perpendicular widths match (95.8 vs 95.0 px at 512). The mark still reads
+as a clean "A" at 16 px.
+
+## STEP 4 — regenerate the board
+
+`python3 brand/build/build_brand.py` (the canonical generator) → `brand-sheet.png`
+**2000 × 3000**, 130 sheet text elements, **0 contrast failures**. Copied to
+`brand/brand-sheet-v2.png`.
+
+## Files written / changed by this pass
+
+| File | Change |
+|---|---|
+| `brand/build/brandlib.py` | leg width + parallel-edge fix (the only logic change) |
+| `brand/logo-mark.svg`, `-onlight`, `-mono`, `favicon.svg`, `logo-primary.svg` | regenerated (new geometry) |
+| `brand/brand-sheet.{png,svg}`, `brand/brand-sheet-v2.png` | regenerated board |
+| `brand/CRITIQUE.md` | v2 addendum appended |
+| `brand/AGENT_REPORT.md` | this addendum |
+
+## Honest self-assessment
+
+- The improvement is **real but modest**: it corrects a 25 % optical weight error
+  and a taper. It does not redesign the mark, and the mark was already centred and
+  clean.
+- **The biggest issue this run is procedural, not artistic:** a concurrent run had
+  already "finished" this task and removed the tool the task told me to use. I
+  reported that plainly rather than pretending STEP 1/4 ran as written.
+- I did **not** get human design review; all judgements are pixel-measured, not
+  eyeballed by a designer.
+
+## Follow-ups (NOT done — outside this task's scope)
+
+- `web/assets/logo-mark.svg` and `web/assets/favicon.svg` are now **stale**: they
+  still hold the previous geometry. The task restricted writes to
+  `deliveries/astra-trading/brand/`, so I did **not** touch them. A follow-up
+  should re-sync them (the concurrent run used `tools/sync_landing.py` / a web-asset
+  copy step). One-line check: `diff brand/logo-mark.svg web/assets/logo-mark.svg`.
+- `BRAND.md` §2 still says the board is "2000 × 3000"; the canonical generator does
+  emit 2000 × 3000, so that line is now correct again (it was wrong for the older
+  `tools/make_brand_sheet.py`, which emitted 2560 × 4316).

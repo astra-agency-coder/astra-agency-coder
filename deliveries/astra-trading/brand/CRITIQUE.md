@@ -53,3 +53,30 @@ Verified problems:
 proportion, the centring, the two baselines, the skewed foot and the bar nub mean
 the mark would not hold up next to Stripe/Linear/Revolut. Fix those, keep the
 "Ingot A".
+
+---
+
+## Addendum — critique of the **v2** mark (current `logo-mark.svg`)
+
+The bullets above critique the **v1** hand-placed mark, which no longer exists.
+A concurrent run replaced it with a parametric **v2** "Ingot A" (shapely boolean
+geometry). Re-measured against Stripe/Linear/Revolut, v2 fixed most v1 defects
+(centred: L56.4=R56.4, T28.2=B28.2; unbroken bullion; bevelled crown; snapped
+edges). Two honest weaknesses remained in the v2 as first shipped:
+
+1. **The diagonal leg was not weight-matched by its true optical width.** The
+   bullion is a **vertical** bar, so its horizontal width (208 u) *is* its
+   perpendicular width. The leg, however, is **diagonal**, so a horizontal width
+   of 188 u gives a perpendicular width of only **155.9 u** — **25 % lighter** than
+   the bullion. The v2 report's "weight-matched (184 vs 208)" compared horizontal
+   measures, which is not the optical weight. **Fixed**: `W` is now
+   `bw·hypot(S,H)/H = 226 u`, giving a perpendicular width of **208.0 u** — exactly
+   the bullion's.
+2. **The leg tapered.** Its inner edge ran `(b0,0)→(b0−run,H)` but its outer edge
+   ran `(b0−W,cc)→(b0−W−run,H)` — two *different* slopes, so the stroke narrowed
+   from top to bottom. **Fixed**: the outer edge is now parallel to the inner edge.
+
+Remaining, accepted (not defects): the mark is a **geometric sans letterform** with
+no optical overshoot on the crown or feet (Stripe/Linear add ~1–2 % overshoot on
+round forms; there are no round forms here, so none is needed). The bright top-face
+band is a two-tone device, not a gradient, per the brand's "no gradients" rule.

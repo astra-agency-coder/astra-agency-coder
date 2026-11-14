@@ -182,6 +182,22 @@ def main() -> None:
     owner = ident["login"]
     company_repo = f"{owner}/astra-agency-coder"
 
+    out = ROOT / "company" / "departments" / "repos.json"
+
+    # The runtime token cannot read private repos, so "not found" is unknowable
+    # without a write token. Refuse to run rather than record a false "create"
+    # (or clobber the verified record) — that is exactly how the earlier
+    # "0/10 blocked" mistake happened.
+    if not github.has_write_token():
+        print("No write-capable GitHub token (GITHUB_TOKEN_WRITE) is configured.\n"
+              "The runtime token cannot see private repos, so repo state cannot be\n"
+              "verified or provisioned. Not touching the record.", file=sys.stderr)
+        if out.exists():
+            d = json.loads(out.read_text())
+            print(f"existing record: created={d.get('created')} status={d.get('status')}",
+                  file=sys.stderr)
+        sys.exit(2)
+
     results = []
     for dept, (manager, slug, purpose) in DEPARTMENTS.items():
         files = {
@@ -192,7 +208,10 @@ def main() -> None:
         results.append(r)
         print(json.dumps(r, ensure_ascii=False))
 
-    out = ROOT / "company" / "departments" / "repos.json"
+    if a.dry_run:
+        print("\n--dry-run: record not modified")
+        return
+
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"owner": owner, "generated_at": astra.now(),
                                "repos": results}, indent=2))

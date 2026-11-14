@@ -125,6 +125,7 @@ async function load(tf) {
   paintStatus();
   try {
     const data = await fetchAnalysis(tf);
+    await enrichTick(data);
     state.data = data;
     state.lastGood = data;
     state.loading = false;
@@ -154,6 +155,22 @@ async function fetchAnalysis(tf) {
   if (!r2.ok) throw new Error(`no live data and no snapshot for ${tf}`);
   const snap = await r2.json();
   return normalize(snap, tf, 'fixture');
+}
+
+/* Session high/low and market state live on /api/quote, not on /api/analysis.
+   Merge them in so the day-range strip shows real numbers (never invented). */
+async function enrichTick(d) {
+  if (!d || d.source !== 'live') return d;
+  try {
+    const r = await fetch('/api/quote', { cache: 'no-store' });
+    if (!r.ok) return d;
+    const q = await r.json();
+    d.tick = Object.assign({}, d.tick, {
+      high: q.high, low: q.low, marketState: q.marketState,
+      dayDiffPercent: q.dayDiffPercent, quoteAgeSeconds: q.quoteAgeSeconds,
+    });
+  } catch { /* keep whatever the analysis endpoint already gave us */ }
+  return d;
 }
 
 /* Fill in the additive fields the server would normally add (tick, source,
@@ -232,6 +249,33 @@ function renderPrice() {
       <div class="price-chg ${cls}" title="${tr('readings.price')}">${arrow} ${chg >= 0 ? '+' : ''}${fmtNum(chg, 2)} (${chg >= 0 ? '+' : ''}${fmtNum(pct, 2)}%)</div>
       <span class="symbol-tag">${d.symbol}</span>
       <span class="symbol-tag">${tr('tf.' + state.tf)}</span>
+    </div>`;
+  renderDayRange(d, price);
+}
+
+/* day range strip: where the current price sits between today's low and high */
+function renderDayRange(d, price) {
+  const host = $('#day-range');
+  if (!host) return;
+  const hi = d.tick?.high, lo = d.tick?.low;
+  if (!(hi > lo)) { host.hidden = true; return; }
+  host.hidden = false;
+  const pos = Math.max(0, Math.min(1, (price - lo) / (hi - lo))) * 100;
+  const state_ = d.tick?.marketState || '';
+  const open = state_ === 'open' || state_ === 'regular';
+  const age = d.tick?.quoteAgeSeconds;
+  const stale = typeof age === 'number' && age > 1800;
+  host.innerHTML = `
+    <div class="dr-row">
+      <span class="dr-k">${tr('range.low')}</span>
+      <span class="dr-lo">${fmtNum(lo, 2)}</span>
+      <div class="dr-track" role="img" data-i18n-aria="range.a11y" aria-label="Day range position">
+        <div class="dr-fill" style="width:${pos.toFixed(1)}%"></div>
+        <div class="dr-mark" style="inset-inline-start:${pos.toFixed(1)}%"></div>
+      </div>
+      <span class="dr-hi">${fmtNum(hi, 2)}</span>
+      <span class="dr-k">${tr('range.high')}</span>
+      <span class="mkt-badge ${open ? 'open' : 'closed'} ${stale ? 'stale' : ''}">${tr('market.' + (open ? 'open' : 'closed'))}${stale ? ' · ' + tr('market.stale') : ''}</span>
     </div>`;
 }
 
@@ -332,6 +376,14 @@ function renderTicker() {
 function renderChart() {
   const holder = $('#chart-holder');
   const d = state.data;
+  const errBox = $('#chart-error');
+  if (state.loading) holder.classList.add('is-loading'); else holder.classList.remove('is-loading');
+  if (state.error && d) {
+    errBox.classList.add('show');
+    errBox.textContent = tr('chart.error', { e: state.error });
+  } else {
+    errBox.classList.remove('show');
+  }
   if (!d) {
     holder.classList.add('is-empty');
     chart.data = null;
@@ -340,8 +392,14 @@ function renderChart() {
   }
   holder.classList.remove('is-empty');
   chart.showSessions = state.showSessions;
+  if (typeof chart.setIndicators === 'function') chart.setIndicators(indicatorState);
+  if (typeof chart.setOverlays === 'function') chart.setOverlays(overlayState);
   chart.render(d, { dir: META[state.locale].dir });
 }
+
+/* indicator + overlay toggles (chart engine owns the drawing; we own the state) */
+const indicatorState = { ema: [21, 50, 200], volume: true, rsi: 14, macd: null };
+const overlayState = { zones: true, liquidity: true };
 
 /* ------------------------------------------------------------------ */
 /* render: setup card + calculator                                     */
@@ -503,6 +561,39 @@ function renderTrial() {
 }
 
 /* ------------------------------------------------------------------ */
+/* render: data-source provenance                                      */
+/* ------------------------------------------------------------------ */
+async function loadSources() {
+  const card = $('#sources-card');
+  const list = $('#sources-list');
+  const summary = $('#sources-summary');
+  if (!card) return;
+  try {
+    const r = await fetch('/api/health/sources', { cache: 'no-store' });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const data = await r.json();
+    const rows = Array.isArray(data) ? data : (data.sources || []);
+    if (!rows.length) { card.hidden = true; return; }
+    const ok = rows.filter((s) => s.ok).length;
+    summary.textContent = tr('sources.summary', { ok, n: rows.length });
+    list.innerHTML = rows.map((s) => {
+      const cls = s.ok ? 'ok' : 'bad';
+      const lat = s.latency_ms != null ? `${Math.round(s.latency_ms)}ms` : '—';
+      const fails = s.consecutive_failures ? tr('sources.fails', { n: s.consecutive_failures }) : '';
+      return `<li>
+        <span class="src-dot ${cls}" aria-hidden="true"></span>
+        <span class="src-name">${s.name || s.source || '—'} <span class="src-meta">${fails}</span></span>
+        <span class="src-meta">${s.ok ? lat : tr('sources.down')}</span>
+      </li>`;
+    }).join('');
+    card.hidden = false;
+  } catch {
+    // No health endpoint yet (older server) — hide the panel rather than lie.
+    card.hidden = true;
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* render all                                                          */
 /* ------------------------------------------------------------------ */
 function renderAll() {
@@ -620,6 +711,67 @@ function init() {
   // retry on error
   $('#retry-btn').addEventListener('click', () => load(state.tf));
 
+  // ---- chart toolbar: zoom, indicators, overlays, fullscreen ----
+  const zIn = $('#zoom-in'), zOut = $('#zoom-out'), zRst = $('#zoom-reset');
+  if (zIn) zIn.addEventListener('click', () => chart.zoomBy && chart.zoomBy(0.7));
+  if (zOut) zOut.addEventListener('click', () => chart.zoomBy && chart.zoomBy(1.4));
+  if (zRst) zRst.addEventListener('click', () => chart.resetZoom && chart.resetZoom());
+
+  $$('#chart-toolbar .tb-toggle[data-ind]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const on = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(on));
+      const k = btn.dataset.ind;
+      if (k === 'ema') indicatorState.ema = on ? [21, 50, 200] : [];
+      else if (k === 'volume') indicatorState.volume = on;
+      else if (k === 'rsi') indicatorState.rsi = on ? 14 : null;
+      else if (k === 'macd') indicatorState.macd = on ? [12, 26, 9] : null;
+      renderChart();
+    });
+  });
+
+  $$('#chart-toolbar .tb-toggle[data-ov]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const on = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(on));
+      overlayState[btn.dataset.ov] = on;
+      renderChart();
+    });
+  });
+
+  const fullBtn = $('#chart-full');
+  const holder = $('#chart-holder');
+  if (fullBtn && holder) {
+    fullBtn.addEventListener('click', async () => {
+      try {
+        if (!document.fullscreenElement) { await holder.requestFullscreen(); fullBtn.setAttribute('aria-pressed', 'true'); }
+        else { await document.exitFullscreen(); fullBtn.setAttribute('aria-pressed', 'false'); }
+      } catch {
+        holder.classList.toggle('is-full');
+        fullBtn.setAttribute('aria-pressed', String(holder.classList.contains('is-full')));
+      }
+      setTimeout(() => chart.resize(), 60);
+    });
+    document.addEventListener('fullscreenchange', () => {
+      fullBtn.setAttribute('aria-pressed', String(!!document.fullscreenElement));
+      setTimeout(() => chart.resize(), 60);
+    });
+  }
+
+  // keyboard navigation on the chart (accessibility)
+  const cvs = $('#chart');
+  if (cvs) {
+    cvs.tabIndex = 0;
+    cvs.addEventListener('keydown', (e) => {
+      if (!chart.panBy) return;
+      if (e.key === 'ArrowLeft') { chart.panBy(-0.12); e.preventDefault(); }
+      else if (e.key === 'ArrowRight') { chart.panBy(0.12); e.preventDefault(); }
+      else if (e.key === '+' || e.key === '=') { chart.zoomBy && chart.zoomBy(0.8); e.preventDefault(); }
+      else if (e.key === '-') { chart.zoomBy && chart.zoomBy(1.25); e.preventDefault(); }
+      else if (e.key === 'Home') { chart.resetZoom && chart.resetZoom(); e.preventDefault(); }
+    });
+  }
+
   // responsive redraw
   let rt = null;
   window.addEventListener('resize', () => {
@@ -630,7 +782,9 @@ function init() {
 
   // keep the deck fresh
   load(state.tf);
+  loadSources();
   setInterval(() => { if (!document.hidden) load(state.tf); }, 20000);
+  setInterval(() => { if (!document.hidden) loadSources(); }, 60000);
 }
 
 document.addEventListener('DOMContentLoaded', init);

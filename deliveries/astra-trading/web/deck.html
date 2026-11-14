@@ -64,11 +64,36 @@
               </div>
             </div>
             <div class="stat-sub" id="status-source" style="margin-top:6px"></div>
+            <div class="day-range" id="day-range" hidden></div>
+          </div>
+
+          <div class="chart-toolbar" id="chart-toolbar" role="toolbar" data-i18n-aria="chart.toolbar" aria-label="Chart tools">
+            <div class="tb-group" role="group" data-i18n-aria="chart.zoom" aria-label="Zoom">
+              <button class="tb-btn" id="zoom-out" type="button" data-i18n-title="chart.zoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+              <button class="tb-btn" id="zoom-reset" type="button" data-i18n-title="chart.zoomReset" title="Reset zoom" aria-label="Reset zoom">⌖</button>
+              <button class="tb-btn" id="zoom-in" type="button" data-i18n-title="chart.zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+            </div>
+            <span class="tb-sep" aria-hidden="true"></span>
+            <div class="tb-group" role="group" data-i18n-aria="chart.indicators" aria-label="Indicators">
+              <button class="tb-toggle" data-ind="ema" type="button" aria-pressed="true" data-i18n="chart.ind.ema">EMA</button>
+              <button class="tb-toggle" data-ind="volume" type="button" aria-pressed="true" data-i18n="chart.ind.volume">Volume</button>
+              <button class="tb-toggle" data-ind="rsi" type="button" aria-pressed="true" data-i18n="chart.ind.rsi">RSI</button>
+              <button class="tb-toggle" data-ind="macd" type="button" aria-pressed="false" data-i18n="chart.ind.macd">MACD</button>
+            </div>
+            <span class="spacer"></span>
+            <div class="tb-group" role="group" data-i18n-aria="chart.overlays" aria-label="Overlays">
+              <button class="tb-toggle" data-ov="zones" type="button" aria-pressed="true" data-i18n="chart.ind.zones">Zones</button>
+              <button class="tb-toggle" data-ov="liquidity" type="button" aria-pressed="true" data-i18n="chart.ind.liquidity">Liquidity</button>
+            </div>
+            <span class="tb-sep" aria-hidden="true"></span>
+            <button class="tb-btn" id="chart-full" type="button" data-i18n-title="chart.fullscreen" title="Fullscreen" aria-label="Fullscreen" aria-pressed="false">⤢</button>
           </div>
 
           <div class="chart-holder" id="chart-holder">
-            <canvas id="chart" role="img" aria-label="XAUUSD candlestick chart with support, resistance and liquidity zones"></canvas>
+            <div class="chart-skeleton" id="chart-skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+            <canvas id="chart" role="img" data-i18n-aria="chart.a11y" aria-label="XAUUSD candlestick chart with support, resistance and liquidity zones"></canvas>
             <div class="chart-empty" data-i18n="chart.empty">No chart data for this timeframe.</div>
+            <div class="chart-error" id="chart-error" role="alert"></div>
           </div>
 
           <div class="chart-legend">
@@ -150,6 +175,18 @@
           <div class="stats" id="readings"></div>
           <div class="card-body" style="padding-top:12px;border-top:1px solid var(--outline)">
             <div class="session-note" id="session-note"></div>
+          </div>
+        </div>
+
+        <!-- data provenance / source health -->
+        <div class="card" id="sources-card" hidden>
+          <div class="card-head">
+            <span class="card-title" data-i18n="sources.title">Data sources</span>
+            <span class="spacer"></span>
+            <span class="stat-sub" id="sources-summary"></span>
+          </div>
+          <div class="card-body" style="padding:0">
+            <ul class="sources" id="sources-list"></ul>
           </div>
         </div>
 
