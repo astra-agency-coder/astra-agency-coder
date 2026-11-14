@@ -192,6 +192,35 @@ def _detect_site() -> bool:
         return False
 
 
+ENGINE_PORT = os.environ.get("ASTRA_TRADING_PORT", "12001")
+
+
+def _detect_engine() -> bool:
+    import urllib.request
+    try:
+        with urllib.request.urlopen(
+            f"http://127.0.0.1:{ENGINE_PORT}/api/version", timeout=5
+        ) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def _repair_engine() -> str:
+    """Restart the Astra Trading engine detached (runtime recycles kill it)."""
+    api_dir = ROOT / "deliveries" / "astra-trading" / "api"
+    if not api_dir.exists():
+        raise RuntimeError(f"engine dir not found: {api_dir}")
+    log = open("/tmp/astra12001.log", "ab")
+    proc = subprocess.Popen(
+        ["python3", "-m", "uvicorn", "app:app", "--host", "0.0.0.0",
+         "--port", ENGINE_PORT],
+        cwd=str(api_dir), stdout=log, stderr=subprocess.STDOUT,
+        start_new_session=True,
+    )
+    return f"engine restarted (pid {proc.pid}) on :{ENGINE_PORT}"
+
+
 CHECKS = [
     ("agent_server", _detect_server, None, "external", "agent server unreachable — escalate"),
     ("api_auth", _detect_auth, None, "external", "API auth failing — escalate"),
@@ -202,6 +231,8 @@ CHECKS = [
     ("disk", _detect_disk, None, "external", "low disk space"),
     ("astra_site", _detect_site, _repair_site, "internal",
      "company site down on :" + SITE_PORT + " — set ASTRA_SITE_EXPECTED=0 to opt out"),
+    ("trading_engine", _detect_engine, _repair_engine, "internal",
+     "trading engine down on :" + ENGINE_PORT + " — terminal falls back to snapshot"),
 ]
 
 

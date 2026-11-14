@@ -36,6 +36,10 @@ DUTIES = [
     {"name": "trading_loop", "cron": "*/10 * * * *",
      "cmd": ["python3", "ops/astra.py", "ensure-trading-loop"],
      "desc": "ensure the Astra Trading scan+score loop is alive (idempotent)"},
+    {"name": "services", "cron": "*/10 * * * *",
+     "cmd": ["python3", "ops/astra.py", "ensure-up"],
+     "desc": "ensure company site (:12000) + trading engine (:12001) are up "
+             "(runtime recycles and kills them)"},
 ]
 
 

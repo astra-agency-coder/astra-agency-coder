@@ -388,6 +388,62 @@ def ensure_trading_loop() -> dict:
     return {"ok": True, "action": "started", "pid": proc.pid, "api": api}
 
 
+def _port_ok(port: int, path: str = "/", timeout: float = 3.0) -> bool:
+    try:
+        with urllib.request.urlopen(
+            f"http://127.0.0.1:{port}{path}", timeout=timeout
+        ) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def ensure_services() -> dict:
+    """Idempotently ensure both public services are serving.
+
+    The runtime recycles when idle, which kills every child process. This brings
+    the company site (:12000, Next.js) and the Astra Trading engine (:12001,
+    FastAPI) back, starting only what is actually down. Safe to run repeatedly.
+    """
+    started = []
+
+    if not _port_ok(12001, "/api/version"):
+        trading_api = ROOT / "deliveries" / "astra-trading" / "api"
+        log = open("/tmp/astra12001.log", "ab")
+        proc = subprocess.Popen(
+            ["python3", "-m", "uvicorn", "app:app", "--host", "0.0.0.0",
+             "--port", "12001"],
+            cwd=str(trading_api), stdout=log, stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+        started.append({"service": "trading-engine", "port": 12001, "pid": proc.pid})
+        for _ in range(20):
+            time.sleep(1)
+            if _port_ok(12001, "/api/version"):
+                break
+
+    if not _port_ok(12000, "/en"):
+        site = ROOT / "deliveries" / "astra-site-v2"
+        log = open("/tmp/astra-site-v2.log", "ab")
+        proc = subprocess.Popen(
+            ["npm", "run", "start", "--", "--port", "12000", "-H", "0.0.0.0"],
+            cwd=str(site), stdout=log, stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+        started.append({"service": "company-site", "port": 12000, "pid": proc.pid})
+        for _ in range(30):
+            time.sleep(1)
+            if _port_ok(12000, "/en"):
+                break
+
+    return {
+        "ok": _port_ok(12000, "/en") and _port_ok(12001, "/api/version"),
+        "started": started,
+        "site_12000": _port_ok(12000, "/en"),
+        "engine_12001": _port_ok(12001, "/api/version"),
+    }
+
+
 # ── CLI ──────────────────────────────────────────────────────────────
 
 def main() -> None:
@@ -401,6 +457,7 @@ def main() -> None:
     sub.add_parser("tasks")
     sub.add_parser("scan-secrets")
     sub.add_parser("ensure-trading-loop")
+    sub.add_parser("ensure-up")
 
     h = sub.add_parser("hire")
     h.add_argument("name")
@@ -469,6 +526,8 @@ def main() -> None:
         sys.exit(0 if clean else 1)
     elif a.cmd == "ensure-trading-loop":
         print(json.dumps(ensure_trading_loop(), indent=2))
+    elif a.cmd == "ensure-up":
+        print(json.dumps(ensure_services(), indent=2))
 
 
 if __name__ == "__main__":
