@@ -330,3 +330,21 @@ script + a recorded, verified status file), never only from local files.
 **Still open.** The 10 department repos exist and are private, but the scoped
 manager deploy keys must be re-issued with a write-capable token; that is a
 NEEDS OWNER ACTION item (see report).
+
+## Deck v3 — decluttering a chart (2026-11-14)
+- The "cluttered chart" was a *data* problem, not a drawing problem: 24 zone
+  bands (13 sup + 11 res), 9 of them single-touch noise, 8 within 1% of price.
+  Measure band counts before blaming the renderer.
+- Fix pattern that worked: cap per side (4), merge bands within 0.15*ATR,
+  rank by strength then touches, prefer touches>=2. 24 -> 8 bands.
+- Heavy filled rects read as clutter; a single edge line at the level nearest
+  price + a gradient fading away from price reads as a professional terminal.
+- Full-height session shading competes with candles; a 6% top strip + ~60%
+  lower alpha keeps the context without the noise.
+- Candle width: clamp(round(slot*0.62), 1, 18) with a 1px minimum gap.
+- Page clutter was stacked strips: card-head + price header + status line +
+  day-range + toolbar + legend + ticker = 264px of chrome around a 460px chart.
+  Removing the duplicate ticker and merging the session toggle into the toolbar
+  gave the chart room to be the hero (clamp(380px, 52vh, 620px)).
+- Retry buttons should be error-only; a permanently visible Retry reads as
+  "something is broken".
