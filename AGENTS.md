@@ -113,6 +113,19 @@ the company-wide token.
 - Private keys live only in `~/.astra/keys/` (0600) and the runtime secret store.
   They are never committed, never printed, never put in a report.
 
+### Deploy-key recovery after a runtime recycle
+The runtime filesystem is ephemeral: a recycle deletes `~/.astra/keys/` while the
+deploy key stays registered on GitHub. Two rules keep manager auth working:
+1. `ensure_keypair` restores the private key from the secret store
+   (`<MANAGER>_DEPLOY_KEY`) **before** generating a new one. Never mint a fresh
+   keypair over a registered key — it will not authenticate.
+2. `register_deploy_key` is fingerprint-aware: if the registered key's material
+   differs from the local public key, replace it (delete + add) instead of
+   skipping by title.
+`ssh-keygen` is not in the base image — `sudo apt-get update && sudo apt-get
+install -y openssh-client` first. The scheduled `dept_access` duty re-provisions
+hourly.
+
 ## Git
 - Canonical private company repo: `astra-agency-coder/ai-astra-agency` (branch `master`).
 - Public profile repo: `astra-agency-coder/astra-agency-coder` (branch `main`).
