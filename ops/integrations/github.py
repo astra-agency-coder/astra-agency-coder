@@ -96,5 +96,10 @@ def add_deploy_key(owner: str, slug: str, title: str, key: str,
             "error": d.get("message") if code not in (201, 422) else None}
 
 
+def delete_deploy_key(owner: str, slug: str, key_id: int) -> dict:
+    code, d = _req(f"/repos/{owner}/{slug}/keys/{key_id}", "DELETE")
+    return {"ok": code in (204, 404), "status": code}
+
+
 if __name__ == "__main__":
     print(json.dumps({"identity": whoami(), "repos": list_repos()}, indent=2))

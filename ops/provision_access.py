@@ -46,17 +46,45 @@ def key_paths(manager: str) -> tuple[Path, Path]:
     return base, base.with_suffix(".pub")
 
 
+def key_secret_name(manager: str) -> str:
+    return f"{manager.upper().replace('-', '_')}_DEPLOY_KEY"
+
+
 def ensure_keypair(manager: str) -> tuple[Path, str]:
-    """Create the manager's ed25519 keypair if absent; return (path, public_key)."""
+    """Return (path, public_key), restoring the stored keypair if present.
+
+    The runtime filesystem is ephemeral, so on a recycled runtime the private
+    key file is gone while the deploy key remains registered on GitHub. The key
+    is therefore kept in the runtime secret store and restored here BEFORE any
+    new keypair is generated — otherwise a fresh key would silently fail to
+    match the key GitHub already trusts.
+    """
     priv, pub = key_paths(manager)
     KEY_DIR.mkdir(parents=True, exist_ok=True)
     os.chmod(KEY_DIR, stat.S_IRWXU)
+
+    if not priv.exists():
+        stored = secret_store.resolve(key_secret_name(manager))
+        if stored:
+            priv.write_text(stored if stored.endswith("\n") else stored + "\n")
+            os.chmod(priv, 0o600)
+            subprocess.run(["ssh-keygen", "-y", "-f", str(priv)],
+                           capture_output=True, text=True, check=True)
+            pub.write_text(derived_pubkey(priv) + "\n")
+            return priv, pub.read_text().strip()
+
     if not priv.exists():
         subprocess.run(["ssh-keygen", "-t", "ed25519", "-N", "", "-q",
                         "-C", f"astra-{manager}-deploy-key", "-f", str(priv)],
                        check=True)
     os.chmod(priv, 0o600)
     return priv, pub.read_text().strip()
+
+
+def derived_pubkey(priv: Path) -> str:
+    p = subprocess.run(["ssh-keygen", "-y", "-f", str(priv)],
+                       capture_output=True, text=True, check=True)
+    return p.stdout.strip()
 
 
 def ssh_env(priv: Path) -> dict:
@@ -73,12 +101,19 @@ def register_deploy_key(owner: str, slug: str, title: str, pubkey: str,
                         dry: bool) -> dict:
     if dry:
         return {"repo": f"{owner}/{slug}", "action": "would-register-deploy-key"}
-    # Idempotent: skip if a key with this title already exists.
+    # Idempotent, but fingerprint-aware: if a key with this title exists yet its
+    # material differs (e.g. the runtime recycled and a new keypair was minted),
+    # replace it so the manager's private key actually authenticates.
     existing = github.list_deploy_keys(owner, slug)
+    want = pubkey.split()[:2]
     for k in existing:
         if k.get("title") == title:
-            return {"repo": f"{owner}/{slug}", "action": "already-present",
-                    "key_id": k.get("id"), "ok": True}
+            have = (k.get("key") or "").split()[:2]
+            if have == want:
+                return {"repo": f"{owner}/{slug}", "action": "already-present",
+                        "key_id": k.get("id"), "ok": True}
+            github.delete_deploy_key(owner, slug, k["id"])
+            break
     r = github.add_deploy_key(owner, slug, title, pubkey, read_only=False)
     return {"repo": f"{owner}/{slug}", "action": "registered",
             "ok": r.get("ok"), "key_id": r.get("id"), "error": r.get("error")}

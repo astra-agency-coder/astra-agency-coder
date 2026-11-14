@@ -40,6 +40,10 @@ DUTIES = [
      "cmd": ["python3", "ops/astra.py", "ensure-up"],
      "desc": "ensure company site (:12000) + trading engine (:12001) are up "
              "(runtime recycles and kills them)"},
+    {"name": "dept_access", "cron": "15 * * * *",
+     "cmd": ["python3", "ops/provision_access.py"],
+     "desc": "restore manager deploy keys after a runtime recycle and re-verify "
+             "one-repo-per-manager isolation (idempotent, fingerprint-aware)"},
 ]
 
 
