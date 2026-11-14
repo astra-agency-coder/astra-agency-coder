@@ -51,6 +51,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
     { href: "#method", label: t.nav.method },
     { href: "#team", label: t.nav.team },
     { href: "#work", label: t.nav.work },
+    { href: `/${lang}/terminal`, label: t.nav.terminal },
     { href: "#contact", label: t.nav.contact },
   ];
 
@@ -77,7 +78,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               {t.hero.lede}
             </p>
             <div className="reveal mt-10 flex flex-wrap items-center gap-3" style={{ ["--d" as string]: "180ms" }}>
-              <a className="btn btn--gold" href="#platform">
+              <a className="btn btn--gold" href={`/${lang}/terminal`}>
                 {t.hero.ctaPrimary}
                 <span aria-hidden="true">→</span>
               </a>

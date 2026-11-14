@@ -24,11 +24,14 @@ runtime is ephemeral (idle-recycled); this repo is not. Commit often.
   in `/proc/1/environ`. `ops/astra.py` handles this.
 - The SDK is **not** installed locally and cannot be pip-installed (permission
   denied). Use the REST API, not `import openhands`.
-- Company site: `deliveries/astra-site/` (canonical public site). Served by
-  `server.py` on `ASTRA_SITE_PORT` (default 12000); `serve.sh` restarts it
-  idempotently (log `/tmp/astra_site_new.log`), `healthcheck.sh` checks it,
-  `verify_site.py` verifies it, and `ops/heal.py` self-heals the `astra_site`
-  check. Public URL: `https://work-1-lkpxywjdeyhpzogp.prod-runtime.all-hands.dev/`.
+- Company site: `deliveries/astra-site-v2/` (canonical public site, Next.js).
+  Served by `serve.sh` on `ASTRA_SITE_PORT` (default 12000); the site carries a
+  **live trading terminal** at `/[lang]/terminal` (ar/en/tr) — a fixed, dense
+  desk that reuses the tested canvas engine from the trading deck. It reads the
+  engine through its own `/api/terminal` proxy (server-side), so the browser
+  never talks to the engine origin and stays same-origin. Public URL:
+  `https://work-1-lkpxywjdeyhpzogp.prod-runtime.all-hands.dev/`.
+  (`deliveries/astra-site/` is the earlier static site, kept for reference.)
 - Astra Trading deck: `deliveries/astra-trading/` (gold analysis SaaS, ar/en/tr).
   The API (`api/app.py`, FastAPI) also serves the deck's static files, so the
   whole product is **one origin on one port** — no CORS, no second deployment.

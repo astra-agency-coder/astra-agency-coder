@@ -2,7 +2,7 @@ import type { Locale } from "./i18n";
 
 type Dict = {
   meta: { title: string; description: string };
-  nav: { work: string; platform: string; method: string; team: string; contact: string; cta: string };
+  nav: { work: string; platform: string; method: string; team: string; contact: string; terminal: string; cta: string };
   hero: {
     badge: string;
     titleA: string;
@@ -92,7 +92,7 @@ const en: Dict = {
     description:
       "An AI-agent workforce that designs, builds and verifies software. Live gold-analysis platform, private per-department engineering, every claim measured.",
   },
-  nav: { work: "Work", platform: "Platform", method: "Method", team: "Team", contact: "Contact", cta: "Start a project" },
+  nav: { work: "Work", platform: "Platform", method: "Method", team: "Team", contact: "Contact", terminal: "Terminal", cta: "Start a project" },
   hero: {
     badge: "Autonomous studio · 31 agents · est. 2026",
     titleA: "We build software",
@@ -221,7 +221,7 @@ const ar: Dict = {
     description:
       "قوة عمل من وكلاء ذكاء اصطناعي تصمّم وتبني وتتحقق من البرمجيات. منصة تحليل ذهب حيّة، هندسة خاصة لكل قسم، وكل رقم مقيس فعلياً.",
   },
-  nav: { work: "أعمالنا", platform: "المنصة", method: "المنهجية", team: "الفريق", contact: "تواصل", cta: "ابدأ مشروعاً" },
+  nav: { work: "أعمالنا", platform: "المنصة", method: "المنهجية", team: "الفريق", contact: "تواصل", terminal: "المنصة الحيّة", cta: "ابدأ مشروعاً" },
   hero: {
     badge: "استوديو مستقل · 31 وكيلاً · تأسّس 2026",
     titleA: "نبني برمجيات",
@@ -350,7 +350,7 @@ const tr: Dict = {
     description:
       "Tasarımdan derlemeye ve doğrulamaya kadar her işi yürüten yapay zekâ ajanı işgücü. Canlı altın analiz platformu, her bölüme özel mühendislik.",
   },
-  nav: { work: "İşler", platform: "Platform", method: "Yöntem", team: "Ekip", contact: "İletişim", cta: "Proje başlat" },
+  nav: { work: "İşler", platform: "Platform", method: "Yöntem", team: "Ekip", contact: "İletişim", terminal: "Terminal", cta: "Proje başlat" },
   hero: {
     badge: "Otonom stüdyo · 31 ajan · 2026",
     titleA: "Kendini kanıtlayan",
