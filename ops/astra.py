@@ -398,6 +398,21 @@ def _port_ok(port: int, path: str = "/", timeout: float = 3.0) -> bool:
         return False
 
 
+def _engine_deps_ok() -> bool:
+    import importlib.util
+    return all(importlib.util.find_spec(m) for m in ("fastapi", "uvicorn", "httpx"))
+
+
+def _ensure_engine_deps() -> bool:
+    """Reinstall engine deps when a runtime recycle wiped site-packages."""
+    if _engine_deps_ok():
+        return True
+    req = ROOT / "deliveries" / "astra-trading" / "requirements.txt"
+    p = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", str(req)],
+                       capture_output=True, text=True)
+    return p.returncode == 0 and _engine_deps_ok()
+
+
 def ensure_services() -> dict:
     """Idempotently ensure both public services are serving.
 
@@ -408,6 +423,7 @@ def ensure_services() -> dict:
     started = []
 
     if not _port_ok(12001, "/api/version"):
+        _ensure_engine_deps()
         trading_api = ROOT / "deliveries" / "astra-trading" / "api"
         log = open("/tmp/astra12001.log", "ab")
         proc = subprocess.Popen(
@@ -424,6 +440,11 @@ def ensure_services() -> dict:
 
     if not _port_ok(12000, "/en"):
         site = ROOT / "deliveries" / "astra-site-v2"
+        if not (site / ".next").exists():
+            subprocess.run(["npm", "install", "--no-audit", "--no-fund"],
+                           cwd=str(site), capture_output=True, text=True)
+            subprocess.run(["npm", "run", "build"], cwd=str(site),
+                           capture_output=True, text=True)
         log = open("/tmp/astra-site-v2.log", "ab")
         proc = subprocess.Popen(
             ["npm", "run", "start", "--", "--port", "12000", "-H", "0.0.0.0"],
