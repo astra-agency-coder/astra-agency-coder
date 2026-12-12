@@ -49,7 +49,7 @@ class _AppBootGateState extends ConsumerState<AppBootGate> {
     final auth = ref.watch(authProvider);
     final l = context.l10n;
 
-    if (!_booted || !auth.initialized) return const _Splash(l: l);
+    if (!_booted || !auth.initialized) return _Splash(l: l);
 
     if (!auth.isAuthenticated) return const LoginScreen();
 

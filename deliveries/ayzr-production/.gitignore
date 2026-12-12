@@ -1,0 +1,40 @@
+# dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# builds
+.next/
+dist/
+build/
+out/
+
+# Flutter/Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+
+# releases (binaries)
+releases/*.apk
+
+# logs & runtime
+logs/
+*.log
+backend/uploads/
+backend/assets/generated/
+
+# secrets & env
+.env
+.env.local
+.env.production.local
+*.keystore
+*.jks
+key.properties
+google-services.json
+GoogleService-Info.plist
+serviceAccountKey.json
+
+# OS
+.DS_Store
+Thumbs.db

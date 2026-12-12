@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { configuration } from './common/config/configuration';
+import { AuthCoreModule } from './common/auth/auth-core.module';
 import { PrismaModule } from './common/prisma/prisma.module';
 import { RedisModule } from './common/redis/redis.module';
 import { FcmModule } from './common/fcm/fcm.module';
@@ -24,6 +25,7 @@ import { WebsocketModule } from './websocket/websocket.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, load: [configuration] }),
+    AuthCoreModule,
     PrismaModule,
     RedisModule,
     FcmModule,

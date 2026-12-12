@@ -79,7 +79,7 @@ class AppLocalizations {
   String get breakEvenSecured => _pick('تم تأمين الصفقة عند', 'BREAK-EVEN SECURED at');
   String get beHitSafeExit => _pick('تم ضرب تأمين الدخول (خروج آمن)', 'Break-even stop hit (safe exit)');
   String get slHitMsg => _pick('تم ضرب وقف الخسارة — التزم بإدارة رأس المال', 'Stop-loss hit — stick to your risk plan');
-  String oldSignalsLocked =>
+  String get oldSignalsLocked =>
       _pick('التوصيات القديمة مقفلة — تظهر صفقات اليوم فقط', 'Historical signals locked — only today\'s trades are visible');
   String likedBy(String count) => _pick('أحببته ($count)', 'Like ($count)');
   String registeredBy(String count) => _pick('سجلت التوصية ($count)', 'Register ($count)');
@@ -95,7 +95,7 @@ class AppLocalizations {
 
   // ---- Lot calculator ----
   String get lotCalculator => _pick('حاسبة اللوت والمخاطرة', 'Lot & Risk Calculator');
-  String get accountBalance => _pick('رصيد الحساب ($)', 'Account balance ($)');
+  String get accountBalance => _pick('رصيد الحساب (\$)', 'Account balance (\$)');
   String get riskPercent => _pick('نسبة المخاطرة (%)', 'Risk (%)');
   String get recommendedLot => _pick('حجم اللوت الموصى به', 'Recommended lot size');
   String get slDistance => _pick('مسافة وقف الخسارة', 'SL distance');

@@ -89,7 +89,7 @@ class AuthState {
 }
 
 class AuthNotifier extends StateNotifier<AuthState> {
-  AuthNotifier() : super(const AuthState()) {
+  AuthNotifier() : super(AuthState()) {
     _bootstrap();
   }
 
@@ -102,7 +102,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       return;
     }
     final user = AyzrUser.fromMap(Map<String, dynamic>.from(me['user'] as Map));
-    final prefs = NotificationPrefs.fromMap(me['notificationPreferences'] as Map?);
+    final prefs = NotificationPrefs.fromMap(me['notificationPreferences'] == null
+            ? null
+            : Map<String, dynamic>.from(me['notificationPreferences'] as Map));
     state = state.copyWith(user: user, prefs: prefs, initialized: true, error: null);
   }
 
@@ -162,7 +164,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
     final me = await _api.me();
     if (me == null) return;
     final user = AyzrUser.fromMap(Map<String, dynamic>.from(me['user'] as Map));
-    final prefs = NotificationPrefs.fromMap(me['notificationPreferences'] as Map?);
+    final prefs = NotificationPrefs.fromMap(me['notificationPreferences'] == null
+            ? null
+            : Map<String, dynamic>.from(me['notificationPreferences'] as Map));
     state = state.copyWith(user: user, prefs: prefs);
   }
 

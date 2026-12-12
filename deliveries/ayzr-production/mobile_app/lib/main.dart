@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app.dart';
+import 'core/l10n/app_localizations.dart';
 import 'core/theme/ayzr_theme.dart';
 import 'providers/auth_provider.dart';
 

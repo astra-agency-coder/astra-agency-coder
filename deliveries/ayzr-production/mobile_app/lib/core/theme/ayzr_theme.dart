@@ -51,7 +51,7 @@ class AyzrTheme {
         centerTitle: true,
         foregroundColor: AyzrColors.textDark,
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AyzrColors.glassDark,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
@@ -64,7 +64,7 @@ class AyzrTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AyzrColors.obsidian,
-        hintColor: AyzrColors.textMutedDark,
+        hintStyle: TextStyle(color: AyzrColors.textMutedDark),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: _inputBorder(),
         enabledBorder: _inputBorder(),
@@ -89,7 +89,7 @@ class AyzrTheme {
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
       ),
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         backgroundColor: AyzrColors.glassDark,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
@@ -118,7 +118,7 @@ class AyzrTheme {
         centerTitle: true,
         foregroundColor: AyzrColors.slateInk,
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AyzrColors.cardLight,
         elevation: 0.5,
         shape: RoundedRectangleBorder(
@@ -134,7 +134,7 @@ class AyzrTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Colors.white,
-        hintColor: AyzrColors.textMutedLight,
+        hintStyle: TextStyle(color: AyzrColors.textMutedLight),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: _inputBorder(Colors.black.withValues(alpha: 0.10)),
         enabledBorder: _inputBorder(Colors.black.withValues(alpha: 0.10)),
@@ -158,7 +158,7 @@ class AyzrTheme {
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
       ),
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         backgroundColor: AyzrColors.cardLight,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),

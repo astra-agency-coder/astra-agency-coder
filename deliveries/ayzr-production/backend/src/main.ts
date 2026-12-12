@@ -9,10 +9,12 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     cors: {
       origin: [
-        process.env.ADMIN_WEB_ORIGIN ?? 'http://localhost:3000',
+        ...(process.env.ADMIN_WEB_ORIGIN ?? '').split(','),
         'http://localhost:3000',
         'http://localhost:3001',
-      ],
+      ]
+        .map((o) => o.trim())
+        .filter(Boolean),
       credentials: true,
     },
   });

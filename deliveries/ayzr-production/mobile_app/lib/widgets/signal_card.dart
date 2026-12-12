@@ -25,6 +25,7 @@ class SignalCard extends StatelessWidget {
   final VoidCallback onLike;
   final ValueChanged<double?> onRegister;
   final VoidCallback onOpenDetails;
+  final bool showFooterCaption;
 
   @override
   Widget build(BuildContext context) {

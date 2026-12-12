@@ -16,17 +16,23 @@ enum UserRole {
   ANALYST
   SUPPORT_AGENT
   USER
+
+  @@map("user_role")
 }
 
 enum SubscriptionTier {
   FREE
   PRO
   VIP_GOLD
+
+  @@map("subscription_tier")
 }
 
 enum SignalDirection {
   BUY
   SELL
+
+  @@map("signal_direction")
 }
 
 enum SignalStatus {
@@ -38,6 +44,9 @@ enum SignalStatus {
   BE_HIT
   SL_HIT
   CLOSED_MANUAL
+
+
+  @@map("signal_status")
 }
 
 model User {

@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { ParseOptionalIntPipe } from '../common/pipes/parse-optional-int.pipe';
 import { Roles, CurrentUser } from '../common/decorators';
 import { AdminService } from './admin.service';
 import { DripService } from '../drip/drip.service';
@@ -61,7 +62,7 @@ export class AdminController {
   }
 
   @Get('users')
-  listUsers(@Query('search') search?: string, @Query('take') take?: number) {
+  listUsers(@Query('search') search?: string, @Query('take', new ParseOptionalIntPipe()) take?: number) {
     return this.adminService.listUsers(search, take ?? 100);
   }
 
@@ -93,7 +94,7 @@ export class AdminController {
   }
 
   @Get('signals')
-  listSignals(@Query('take') take?: number) {
+  listSignals(@Query('take', new ParseOptionalIntPipe()) take?: number) {
     return this.adminService.listSignalsForAdmin(take ?? 100);
   }
 

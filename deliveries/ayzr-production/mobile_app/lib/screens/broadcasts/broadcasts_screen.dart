@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/ayzr_theme.dart';
+import '../../models/models.dart';
 import '../../providers/home_provider.dart';
 
 /// Analyst Broadcasts (05 reference): certified analyst badge, bilingual
