@@ -20,5 +20,6 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next|api|.*\\..*).*)"],
+  // `ayzr` is a static bundle served from public/ — it must not be localized.
+  matcher: ["/((?!_next|api|ayzr|.*\\..*).*)"],
 };

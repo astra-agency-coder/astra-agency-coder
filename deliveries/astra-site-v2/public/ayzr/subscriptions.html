@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AYZR — الاشتراكات والخطط</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F1D488'/%3E%3Cstop offset='.55' stop-color='%23D9A93F'/%3E%3Cstop offset='1' stop-color='%23B9852B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M24 4 44 42H33.5L24 23.5 14.5 42H4L24 4Z' fill='url(%23g)'/%3E%3C/svg%3E">
+<script>(function(){try{var t=JSON.parse(localStorage.getItem('ayzar_state_v1')||'{}').theme||'dark';
+if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/css/ayzar.css">
+<style>
+.current-plan-banner{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:22px 26px;border-radius:var(--radius-lg);background:linear-gradient(135deg,rgba(217,169,63,.16),rgba(217,169,63,.04)),var(--bg-3);border:1px solid rgba(217,169,63,.35)}
+.demo-note{display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--text-3);padding:12px 16px;border-radius:12px;background:var(--bg-3);border:1px dashed var(--border-2)}
+.cmp-wrap th{text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" data-sidebar aria-label="القائمة الجانبية"></aside>
+  <div class="app-main">
+    <header class="topbar" data-topbar></header>
+
+    <main class="page">
+      <div class="page-head">
+        <div class="page-title">
+          <span class="pt-ico"><span class="ico" data-ico="crown"></span></span>
+          <div>الاشتراكات والخطط
+            <div class="page-sub">خطط مرنة يحددها المالك من لوحة الإدارة — الصلاحيات مركزية (Entitlements) وليست ثابتة داخل الواجهة</div>
+          </div>
+        </div>
+        <div class="demo-note"><span class="ico" style="color:var(--gold-400)"><span class="ico" data-ico="info"></span></span> وضع العرض التجريبي: التبديل بين الخطط فوري وبدون أي دفع حقيقي</div>
+      </div>
+
+      <section class="current-plan-banner" id="current-banner"></section>
+
+      <section>
+        <div class="section-head"><h2 class="section-title"><span class="title-dot"></span>اختر خطتك</h2></div>
+        <div class="plans-grid" id="plans-grid"></div>
+      </section>
+
+      <section class="card" style="padding:0;overflow:hidden">
+        <div class="section-head" style="padding:20px 20px 0;margin-bottom:6px"><h2 class="section-title" style="font-size:17px"><span class="title-dot"></span>جدول مقارنة المزايا</h2></div>
+        <div class="table-wrap" style="border:none">
+          <table class="table cmp-table" style="min-width:760px">
+            <thead id="cmp-head"></thead>
+            <tbody id="cmp-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head"><h2 class="section-title" style="font-size:17px"><span class="title-dot"></span>سجل المدفوعات</h2><span class="badge badge-gray">في الوضع التجريبي لا توجد مدفوعات حقيقية</span></div>
+        <div class="table-wrap" style="border:none">
+          <table class="table">
+            <thead><tr><th>رقم العملية</th><th>الخطة</th><th>المبلغ</th><th>التاريخ</th><th>الحالة</th></tr></thead>
+            <tbody>
+              <tr><td class="num">#PAY-88213</td><td class="cell-strong">Pro — شهري</td><td class="num">$69.00</td><td>10 ديسمبر 2026</td><td><span class="badge badge-green">مكتملة</span></td></tr>
+              <tr><td class="num">#PAY-85602</td><td class="cell-strong">Silver — شهري</td><td class="num">$39.00</td><td>10 نوفمبر 2026</td><td><span class="badge badge-green">مكتملة</span></td></tr>
+              <tr><td class="num">#PAY-83127</td><td class="cell-strong">Basic — شهري</td><td class="num">$19.00</td><td>10 أكتوبر 2026</td><td><span class="badge badge-green">مكتملة</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+AYZR.chrome.mount({ role: 'user', active: 'subs' });
+document.querySelectorAll('[data-ico]').forEach(el => { el.innerHTML = AYZR.icons[el.dataset.ico] || ''; });
+
+const ICONS = { spark: 'spark', zap: 'zap', shield: 'shield', crown: 'crown', diamond: 'diamond', vip: 'vip' };
+const ME = AYZR.DATA.currentUser;
+
+function currentPlan() { return AYZR.planOf(AYZR.gate.plan()); }
+
+function render() {
+  const cur = currentPlan();
+  const renew = Date.now() + 18 * 86400000;
+  document.getElementById('current-banner').innerHTML = `
+    <div style="flex:1;min-width:220px">
+      <div class="text-dim text-sm">خطتك الحالية</div>
+      <div class="flex items-center gap-10 mt-4" style="flex-wrap:wrap">
+        <span class="text-2xl fw-700" style="font-size:24px">${AYZR.ui.esc(cur.name)}</span>
+        ${AYZR.ui.planPill(cur.id)}
+        <span class="badge badge-gray">تجديد في ${AYZR.fmt.date(renew)}</span>
+      </div>
+      <div class="progress mt-12" style="max-width:380px"><i style="width:60%"></i></div>
+      <div class="text-dim text-xs mt-8">انتهت الفترة الحالية بعد 18 يوماً من أصل 30</div>
+    </div>
+    <div class="flex gap-10" style="flex-wrap:wrap">
+      <div class="an-stat" style="text-align:center;min-width:90px"><b class="num" style="display:block;font-size:18px">${AYZR.store.get('friendRequestsSent') || 1} / ${cur.id === 'free' ? 2 : cur.id === 'basic' ? 5 : cur.id === 'silver' ? 10 : cur.id === 'pro' ? 20 : 30}</b><span class="text-dim text-xs">طلبات صداقة</span></div>
+      <div class="an-stat" style="text-align:center;min-width:90px"><b class="num" style="display:block;font-size:18px">${AYZR.fmt.num(ME.points)}</b><span class="text-dim text-xs">نقاط المكافآت</span></div>
+      <button class="btn btn-dark" id="cancel-sub">إلغاء الاشتراك</button>
+    </div>`;
+  document.getElementById('cancel-sub').addEventListener('click', () => {
+    AYZR.ui.confirm('إلغاء الاشتراك', 'في النسخة الحية يتم إلغاء التجديد التلقائي مع بقاء المزايا حتى نهاية الفترة المدفوعة. هل تريد المتابعة؟', () => {
+      AYZR.ui.toast('تم إلغاء التجديد التلقائي', 'ستحتفظ بمزايا خطتك حتى نهاية الفترة.', 'gold');
+    }, 'إلغاء التجديد', true);
+  });
+
+  /* شبكة الخطط */
+  document.getElementById('plans-grid').innerHTML = AYZR.DATA.plans.map(p => {
+    const isCur = p.id === cur.id;
+    const isBest = p.id === 'pro';
+    const accent = p.accent;
+    return `<div class="card plan-card ${isBest ? 'best' : ''}" style="${isCur ? 'border-color:var(--gold-500)' : ''}">
+      ${isBest ? '<span class="plan-badge-best">الأكثر اختياراً</span>' : ''}
+      ${isCur ? '<span class="plan-badge-best" style="background:var(--bg-4);color:var(--gold-300);border:1px solid var(--gold-line)">خطتك الحالية</span>' : ''}
+      <div class="plan-ico" style="background:${accent}22;color:${accent}"><span class="ico" style="width:24px">${AYZR.icons[ICONS[p.icon]] || ''}</span></div>
+      <div class="plan-name">${AYZR.ui.esc(p.name)}</div>
+      <div class="plan-desc">${AYZR.ui.esc(p.desc)}</div>
+      <div class="plan-price num">$${p.price}<small> / ${p.period}</small></div>
+      <div class="plan-feats">
+        ${p.features.map(f => `<div class="plan-feat"><span class="ico">${AYZR.icons.check}</span>${AYZR.ui.esc(f)}</div>`).join('')}
+        ${p.off.map(f => `<div class="plan-feat off"><span class="ico">${AYZR.icons.x}</span>${AYZR.ui.esc(f)}</div>`).join('')}
+      </div>
+      <button class="btn ${isCur ? 'btn-ghost' : isBest ? 'btn-gold' : 'btn-dark'} btn-block" data-pick="${p.id}" ${isCur ? 'disabled' : ''}>${isCur ? 'مفعّلة الآن' : p.price === 0 ? 'التحويل إلى Free' : 'التبديل إلى ' + p.name}</button>
+    </div>`;
+  }).join('');
+
+  document.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
+    const p = AYZR.planOf(b.dataset.pick);
+    AYZR.ui.confirm(`التبديل إلى خطة ${p.name}`,
+      `سيتم تطبيق صلاحيات خطة <b>${p.name}</b> فوراً على واجهاتك: التوصيات المتاحة، حدود الصداقة، والأغلفة. في الوضع التجريبي لا يوجد دفع حقيقي.`,
+      () => {
+        AYZR.store.set('plan', p.id);
+        AYZR.chrome.mount({ role: 'user', active: 'subs' });
+        document.querySelectorAll('[data-ico]').forEach(el => { el.innerHTML = AYZR.icons[el.dataset.ico] || ''; });
+        render();
+        AYZR.ui.toast(`تم التبديل إلى ${p.name}`, 'الصلاحيات والواجهات تحدّثت فوراً (وضع تجريبي).', 'success');
+      }, 'تأكيد التبديل');
+  }));
+
+  /* جدول المقارنة */
+  const rows = [
+    { label: 'عدد التوصيات', vals: { free: 'أسبوعياً', basic: '3 / أسبوع', silver: 'يومياً', pro: 'بلا حدود', premium: 'بلا حدود', vip: 'بلا حدود' } },
+    { label: 'التوصيات الحصرية', vals: { free: false, basic: false, silver: 'جزئي', pro: true, premium: true, vip: true } },
+    { label: 'التواصل مع المحللين', vals: { free: false, basic: false, silver: true, pro: 'أولوية', premium: 'أولوية', vip: 'خط مباشر' } },
+    { label: 'حد طلبات الصداقة', vals: { free: '2', basic: '5', silver: '10', pro: '20', premium: '30', vip: 'بلا حد' } },
+    { label: 'التقرير اليومي الكامل', vals: { free: false, basic: true, silver: true, pro: true, premium: true, vip: true } },
+    { label: 'أغلفة الملف الشخصي', vals: { free: false, basic: false, silver: 'فضية', pro: 'ذهبية', premium: 'نادرة', vip: 'VIP أسود' } },
+    { label: 'الأكاديمية المتقدمة', vals: { free: false, basic: false, silver: false, pro: true, premium: true, vip: true } },
+    { label: 'أولوية الدعم الفني', vals: { free: 'عادي', basic: 'عادي', silver: 'عادي', pro: 'مرفوع', premium: 'سريع', vip: 'قصوى' } },
+  ];
+  const v = (val) => val === true ? `<span class="cmp-check yes"><span class="ico" style="width:20px">${AYZR.icons.check}</span></span>`
+    : val === false ? `<span class="cmp-check no"><span class="ico" style="width:20px">${AYZR.icons.x}</span></span>`
+    : `<b class="num">${AYZR.ui.esc(String(val))}</b>`;
+  document.getElementById('cmp-head').innerHTML = `<tr><th>الميزة</th>${AYZR.DATA.plans.map(p => `<th class="${p.id === cur.id ? 'text-gold' : ''}">${AYZR.ui.esc(p.name)}</th>`).join('')}</tr>`;
+  document.getElementById('cmp-body').innerHTML = rows.map(r => `<tr><td class="cell-strong">${r.label}</td>${AYZR.DATA.plans.map(p => `<td style="text-align:center">${v(r.vals[p.id])}</td>`).join('')}</tr>`).join('');
+}
+render();
+</script>
+</body>
+</html>

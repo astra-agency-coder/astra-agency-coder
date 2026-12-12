@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AYZR — الإعدادات</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F1D488'/%3E%3Cstop offset='.55' stop-color='%23D9A93F'/%3E%3Cstop offset='1' stop-color='%23B9852B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M24 4 44 42H33.5L24 23.5 14.5 42H4L24 4Z' fill='url(%23g)'/%3E%3C/svg%3E">
+<script>(function(){try{var t=JSON.parse(localStorage.getItem('ayzar_state_v1')||'{}').theme||'dark';
+if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/css/ayzar.css">
+<style>
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
+.set-row:last-child{border-bottom:none}
+.set-row .sr-main{min-width:0}
+.theme-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.theme-card{position:relative;border-radius:14px;border:1.5px solid var(--border);overflow:hidden;cursor:pointer;padding:10px;text-align:center;transition:all .2s ease;background:var(--bg-2)}
+.theme-card.active{border-color:var(--gold-500);box-shadow:var(--shadow-gold)}
+.theme-card .tc-preview{height:56px;border-radius:9px;margin-bottom:8px}
+.tc-dark{background:linear-gradient(135deg,#0A0F1C,#101830 60%,#D9A93F 140%)}
+.tc-light{background:linear-gradient(135deg,#F2F4F9,#DCE3F0 60%,#D9A93F 140%)}
+.tc-system{background:linear-gradient(90deg,#0A0F1C 50%,#F2F4F9 50%)}
+.danger-zone{border-color:rgba(246,70,93,.35)}
+@media (max-width:520px){.theme-cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" data-sidebar aria-label="القائمة الجانبية"></aside>
+  <div class="app-main">
+    <header class="topbar" data-topbar></header>
+
+    <main class="page">
+      <div class="page-head">
+        <div class="page-title">
+          <span class="pt-ico"><span class="ico" data-ico="settings"></span></span>
+          <div>الإعدادات
+            <div class="page-sub">المظهر، اللغة، الإشعارات، الخصوصية، الحساب والأجهزة المتصلة</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <!-- المظهر -->
+        <section class="card" id="appearance">
+          <h3 class="section-title" style="font-size:16px"><span class="title-dot"></span>المظهر</h3>
+          <div class="theme-cards mt-16" id="theme-cards">
+            <button class="theme-card" data-theme-pick="dark"><div class="tc-preview tc-dark"></div>داكن</button>
+            <button class="theme-card" data-theme-pick="light"><div class="tc-preview tc-light"></div>فاتح</button>
+            <button class="theme-card" data-theme-pick="system"><div class="tc-preview tc-system"></div>النظام</button>
+          </div>
+        </section>
+
+        <!-- اللغة -->
+        <section class="card">
+          <h3 class="section-title" style="font-size:16px"><span class="title-dot"></span>اللغة والاتجاه</h3>
+          <div class="set-row"><div class="sr-main"><b>العربية (RTL)</b><div class="text-dim text-xs">اللغة الأساسية للمنصة — تنسيق كامل من اليمين لليسار</div></div><span class="badge badge-green">نشطة</span></div>
+          <div class="set-row"><div class="sr-main"><b>English (LTR)</b><div class="text-dim text-xs">دعم الاتجاه والخصائص المنطقية مهيأ في نظام التصميم</div></div><span class="badge badge-gray">قريباً</span></div>
+        </section>
+
+        <!-- تفضيلات الإشعارات -->
+        <section class="card" id="notif">
+          <h3 class="section-title" style="font-size:16px"><span class="title-dot"></span>تفضيلات الإشعارات</h3>
+          <div id="notif-prefs"></div>
+        </section>
+
+        <!-- الخصوصية -->
+        <section class="card" id="privacy">
+          <h3 class="section-title" style="font-size:16px"><span class="title-dot"></span>الخصوصية</h3>
+          <div class="set-row">
+            <div class="sr-main"><b>إظهار صافي أرباحي للعامة</b><div class="text-dim text-xs">يظهر على ملفك الشخصي وفي المجتمع — التطبيق على مستوى الخادم</div></div>
+            <label class="switch"><input type="checkbox" id="sw-privacy"><span class="track"></span></label>
+          </div>
+          <div class="set-row"><div class="sr-main"><b>إظهار نشاطي للاصدقاء فقط</b><div class="text-dim text-xs">آخر ظهور وحالة الصفقات</div></div><label class="switch"><input type="checkbox" checked><span class="track"></span></label></div>
+        </section>
+
+        <!-- الحساب -->
+        <section class="card" id="account">
+          <h3 class="section-title" style="font-size:16px"><span class="title-dot"></span>بيانات الحساب</h3>
+          <div style="display:flex;flex-direction:column;gap:14px;margin-top:16px">
+            <div class="field"><label class="field-label">الاسم المعروض</label><input class="input" id="ac-name"></div>
+            <div class="field"><label class="field-label">البريد الإلكتروني</label><input class="input" id="ac-email" type="email"></div>
+            <div class="field"><label class="field-label">كلمة مرور جديدة</label><div style="position:relative"><input class="input" type="password" id="ac-pass" placeholder="••••••••" style="padding-inline-end:44px"><button class="icon-btn btn-icon-sm" id="pass-eye" style="position:absolute;inset-inline-end:5px;top:50%;transform:translateY(-50%)"><span class="ico" data-ico="eye"></span></button></div><span class="field-hint">تُخزن مشفرة (Password Hashing) في النسخة الحية</span></div>
+            <button class="btn btn-gold" id="ac-save">حفظ التغييرات</button>
+          </div>
+        </section>
+
+        <!-- الأجهزة المتصلة -->
+        <section class="card" id="sessions">
+          <h3 class="section-title" style="font-size:16px"><span class="title-dot"></span>الأجهزة المتصلة</h3>
+          <div class="table-wrap mt-16" style="border:none">
+            <table class="table" style="min-width:420px">
+              <thead><tr><th>الجهاز</th><th>الموقع</th><th>آخر نشاط</th><th></th></tr></thead>
+              <tbody id="sessions-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- منطقة الخطر -->
+        <section class="card danger-zone">
+          <h3 class="section-title text-red" style="font-size:16px"><span class="title-dot" style="background:var(--red)"></span>منطقة الخطر</h3>
+          <div class="set-row">
+            <div class="sr-main"><b>حذف الحساب نهائياً</b><div class="text-dim text-xs">حذف جميع البيانات بما فيها سجل التداول الشخصي — لا يمكن التراجع</div></div>
+            <button class="btn btn-red btn-sm" id="delete-account"><span class="ico" data-ico="trash"></span> حذف الحساب</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+AYZR.chrome.mount({ role: 'user', active: 'settings' });
+document.querySelectorAll('[data-ico]').forEach(el => { el.innerHTML = AYZR.icons[el.dataset.ico] || ''; });
+
+/* المظهر */
+const curTheme = AYZR.store.get('theme') || 'dark';
+const syncThemeCards = () => document.querySelectorAll('[data-theme-pick]').forEach(c => c.classList.toggle('active', c.dataset.themePick === curTheme));
+syncThemeCards();
+document.querySelectorAll('[data-theme-pick]').forEach(c => c.addEventListener('click', () => {
+  AYZR.store.set('theme', c.dataset.themePick);
+  let t = c.dataset.themePick;
+  if (t === 'system') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  syncThemeCards();
+  AYZR.ui.toast('تم تطبيق المظهر', c.dataset.themePick === 'system' ? 'يتبع إعدادات جهازك تلقائياً.' : '', 'success');
+}));
+
+/* الإشعارات */
+const NOTIF_LABELS = { signals: ['التوصيات والتحديثات', 'توصية جديدة، تحديث، هدف أو وقف'], news: ['أخبار الذهب', 'الأخبار المؤثرة على XAUUSD'], report: ['التقرير اليومي', 'نشر تقرير جديد أو تمديد'], social: ['المجتمع', 'طلبات صداقة، متابعة، رسائل'], support: ['الدعم الفني', 'ردود الفريق على تذاكرك'], rewards: ['المكافآت والمسابقة', 'نقاط، مكافآت، إعلان الفائزين'] };
+const prefs = AYZR.store.get('notifPrefs');
+document.getElementById('notif-prefs').innerHTML = Object.entries(NOTIF_LABELS).map(([k, [t, d]]) => `
+  <div class="set-row"><div class="sr-main"><b>${t}</b><div class="text-dim text-xs">${d}</div></div>
+  <label class="switch"><input type="checkbox" data-pref="${k}" ${prefs[k] ? 'checked' : ''}><span class="track"></span></label></div>`).join('');
+document.querySelectorAll('[data-pref]').forEach(sw => sw.addEventListener('change', () => {
+  const p = Object.assign({}, AYZR.store.get('notifPrefs'), { [sw.dataset.pref]: sw.checked });
+  AYZR.store.set('notifPrefs', p);
+  AYZR.ui.toast('تم حفظ تفضيلات الإشعارات', '', 'success');
+}));
+
+/* الخصوصية */
+document.getElementById('sw-privacy').checked = AYZR.store.get('privacyShowProfit');
+document.getElementById('sw-privacy').addEventListener('change', e => {
+  AYZR.store.set('privacyShowProfit', e.target.checked);
+  AYZR.ui.toast('تم تحديث الخصوصية', e.target.checked ? 'أرباحك ظاهرة للعامة الآن.' : 'أرباحك مخفية عن الجميع.', 'success');
+});
+
+/* الحساب */
+const us = AYZR.store.get('userSettings');
+document.getElementById('ac-name').value = us.name;
+document.getElementById('ac-email').value = us.email;
+document.getElementById('ac-save').addEventListener('click', () => {
+  AYZR.store.set('userSettings', { name: document.getElementById('ac-name').value.trim() || us.name, email: document.getElementById('ac-email').value.trim() });
+  AYZR.ui.toast('تم حفظ بيانات الحساب', 'الاسم يتحدث فوراً في الشريط العلوي.', 'success');
+  AYZR.chrome.mount({ role: 'user', active: 'settings' });
+  document.querySelectorAll('[data-ico]').forEach(el => { el.innerHTML = AYZR.icons[el.dataset.ico] || ''; });
+});
+document.getElementById('pass-eye').addEventListener('click', () => {
+  const i = document.getElementById('ac-pass');
+  i.type = i.type === 'password' ? 'text' : 'password';
+});
+document.getElementById('ac-pass')?.addEventListener('change', () => AYZR.ui.toast('تم تحديث كلمة المرور', 'تم تشفير كلمة المرور وتسجيل العملية في سجل التدقيق.', 'success'));
+
+/* الأجهزة المتصلة */
+const sessions = [
+  { id: 's1', device: 'iPhone 15 Pro', icon: 'devices', loc: 'الرياض، السعودية', at: Date.now() - 12 * 60000, current: true },
+  { id: 's2', device: 'Chrome — Windows', icon: 'monitor', loc: 'جدة، السعودية', at: Date.now() - 3 * 3600000 },
+  { id: 's3', device: 'iPad Air', icon: 'devices', loc: 'الدمام، السعودية', at: Date.now() - 2 * 86400000 },
+];
+const renderSessions = () => {
+  document.getElementById('sessions-body').innerHTML = sessions.filter(s => !s.killed).map(s => `
+    <tr>
+      <td class="cell-strong" style="display:flex;align-items:center;gap:10px"><span class="ico text-gold" style="width:18px">${AYZR.icons[s.icon]}</span>${s.device} ${s.current ? '<span class="badge badge-green" style="height:20px;font-size:10.5px">هذا الجهاز</span>' : ''}</td>
+      <td class="text-muted">${s.loc}</td>
+      <td class="text-dim">${AYZR.fmt.ago(s.at)}</td>
+      <td>${s.current ? '' : `<button class="btn btn-red btn-sm" data-kill="${s.id}">إنهاء</button>`}</td>
+    </tr>`).join('');
+  document.querySelectorAll('[data-kill]').forEach(b => b.addEventListener('click', () => {
+    sessions.find(s => s.id === b.dataset.kill).killed = true;
+    renderSessions();
+    AYZR.ui.toast('تم إنهاء الجلسة', 'سُجّل الخروج من الجهاز المحدد.', 'success');
+  }));
+};
+renderSessions();
+
+/* حذف الحساب */
+document.getElementById('delete-account').addEventListener('click', () => {
+  AYZR.ui.confirm('حذف الحساب نهائياً؟', 'سيتم حذف جميع بياناتك: الملف الشخصي، سجل التداول الشخصي، الأصدقاء، والاشتراك. هذا الإجراء <b>لا يمكن التراجع عنه</b>. في النسخة الحية يتطلب تأكيداً بكلمة المرور.', () => {
+    AYZR.ui.toast('وضع العرض التجريبي', 'الحذف متاح فقط في النسخة المتصلة بالخادم بعد التحقق من هويتك.', 'gold');
+  }, 'نعم، احذف الحساب', true);
+});
+</script>
+</body>
+</html>

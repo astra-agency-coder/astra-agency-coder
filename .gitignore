@@ -18,3 +18,8 @@ deliveries/*/research/raw/
 
 # agent scratch space
 .agent_tmp/
+
+# AYZR uploads and build artifacts
+AYZR-Project-*.zip
+deliveries/ayzr/**/node_modules/
+deliveries/ayzr/**/dist/

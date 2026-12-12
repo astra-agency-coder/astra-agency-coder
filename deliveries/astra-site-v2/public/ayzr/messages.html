@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AYZR — الرسائل</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F1D488'/%3E%3Cstop offset='.55' stop-color='%23D9A93F'/%3E%3Cstop offset='1' stop-color='%23B9852B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M24 4 44 42H33.5L24 23.5 14.5 42H4L24 4Z' fill='url(%23g)'/%3E%3C/svg%3E">
+<script>(function(){try{var t=JSON.parse(localStorage.getItem('ayzar_state_v1')||'{}').theme||'dark';
+if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/css/ayzar.css">
+<style>
+.chat-main .chat-head .priority-note{font-size:11.5px;color:var(--gold-300);background:var(--gold-soft);border:1px solid rgba(217,169,63,.3);padding:3px 10px;border-radius:99px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" data-sidebar aria-label="القائمة الجانبية"></aside>
+  <div class="app-main">
+    <header class="topbar" data-topbar></header>
+
+    <main class="page">
+      <div class="page-head">
+        <div class="page-title">
+          <span class="pt-ico"><span class="ico" data-ico="msg"></span></span>
+          <div>الرسائل
+            <div class="page-sub">تواصل مع المحللين (للخطط المدفوعة) ومع أصدقائك — أولوية الرد تختلف حسب الخطة</div>
+          </div>
+        </div>
+        <span class="badge badge-gold" id="plan-priority">أولوية ردك: —</span>
+      </div>
+
+      <div class="chat-layout">
+        <div class="chat-list">
+          <div class="chat-list-head">
+            <b>المحادثات</b>
+            <div class="search-box" style="height:40px"><input type="search" id="chat-q" placeholder="ابحث في المحادثات..."><span style="color:var(--text-3)"><span class="ico" data-ico="search"></span></span></div>
+          </div>
+          <div class="chat-items" id="chat-items"></div>
+        </div>
+        <div class="chat-main" id="chat-main"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+AYZR.chrome.mount({ role: 'user', active: 'messages' });
+document.querySelectorAll('[data-ico]').forEach(el => { el.innerHTML = AYZR.icons[el.dataset.ico] || ''; });
+
+let active = 'c1', q = '';
+const sentStore = () => AYZR.store.get('sentMessages');
+
+const PRIORITY = { free: 'غير متاح — ترقية مطلوبة', basic: 'عادية', silver: 'عادية', pro: 'مرفوعة', premium: 'مرفوعة', vip: 'قصوى — خط مباشر' };
+const canChatAnalyst = () => AYZR.gate.myRank() >= AYZR.gate.rank('silver');
+
+document.getElementById('plan-priority').textContent = 'أولوية ردك: ' + (PRIORITY[AYZR.gate.plan()] || 'عادية');
+
+function renderList() {
+  const convs = AYZR.DATA.conversations.filter(c => !q || c.title.includes(q));
+  document.getElementById('chat-items').innerHTML = convs.map(c => {
+    const extra = (sentStore()[c.id] || []).length;
+    const last = [...c.messages, ...(sentStore()[c.id] || [])].slice(-1)[0];
+    return `<div class="chat-row ${c.id === active ? 'active' : ''}" data-conv="${c.id}">
+      ${c.kind === 'analyst' && !canChatAnalyst() ? `<span style="position:relative">${AYZR.ui.avatar(c.avatar, c.title)}<span class="ico" style="position:absolute;inset-inline-end:-4px;bottom:-2px;width:14px;color:var(--text-3)">${AYZR.icons.lock}</span></span>` : AYZR.ui.avatar(c.avatar, c.title)}
+      <div style="min-width:0;flex:1">
+        <div class="flex items-center gap-6"><b class="text-sm truncate">${AYZR.ui.esc(c.title)}</b>${c.verified ? AYZR.ui.verified() : ''}${c.priority && c.kind === 'analyst' ? '<span class="badge badge-gold" style="height:20px;font-size:10.5px">أولوية</span>' : ''}</div>
+        <div class="chat-msg">${AYZR.ui.esc(last ? last.text : 'لا رسائل')}</div>
+      </div>
+      ${c.unread && c.id === active ? '' : c.unread ? `<span class="chat-unread">${c.unread}</span>` : ''}
+      <span class="text-dim" style="font-size:10.5px;white-space:nowrap">${AYZR.fmt.clock(c.updatedAt)}</span>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('[data-conv]').forEach(el => el.addEventListener('click', () => { active = el.dataset.conv; render(); }));
+}
+
+function renderChat() {
+  const c = AYZR.DATA.conversations.find(x => x.id === active) || AYZR.DATA.conversations[0];
+  const main = document.getElementById('chat-main');
+  const locked = c.kind === 'analyst' && !canChatAnalyst();
+  const extras = sentStore()[c.id] || [];
+  const allMsgs = [...c.messages, ...extras].map(m => Object.assign({}, m));
+
+  const bubbles = allMsgs.map(m => `
+    <div class="msg ${m.from === 'me' ? 'msg-me' : 'msg-them'}">
+      ${m.from === 'me' ? '' : AYZR.ui.avatar(c.avatar, c.title, 'avatar-sm')}
+      <div><div class="bubble">${AYZR.ui.esc(m.text)}</div><div class="msg-time">${AYZR.fmt.clock(m.at)}</div></div>
+    </div>`).join('');
+
+  main.innerHTML = `
+    <div class="chat-head">
+      ${AYZR.ui.avatar(c.avatar, c.title)}
+      <div style="min-width:0">
+        <b class="flex items-center gap-6">${AYZR.ui.esc(c.title)} ${c.verified ? AYZR.ui.verified() : ''}</b>
+        <div class="text-dim text-xs mt-4">${c.kind === 'analyst' ? 'محلل معتمد · يرد حسب أولوية خطتك' : 'مستخدم · عبر نظام الرسائل الخاص'}</div>
+      </div>
+      <span class="priority-note" style="margin-inline-start:auto">${c.kind === 'analyst' ? 'رد المحلل خلال: ' + (AYZR.gate.atLeast('premium') ? 'ساعات قليلة' : AYZR.gate.atLeast('pro') ? 'أولوية مرفوعة' : 'حسب الطلب') : 'محادثة خاصة'}</span>
+    </div>
+    <div class="chat-body" id="chat-body">
+      <div class="day-sep"><span>اليوم</span></div>
+      ${bubbles}
+    </div>
+    ${locked ? `
+      <div class="chat-foot locked">
+        <div class="flex items-center gap-10" style="justify-content:center"><span class="ico" style="color:var(--gold-400)">${AYZR.icons.lock}</span><b>التواصل مع المحللين متاح للخطط المدفوعة فقط</b></div>
+        <div class="text-dim text-xs">خطتك الحالية ${AYZR.planOf(AYZR.gate.plan()).name} — رقِّ خطتك لبدء المحادثة وتحديد أولوية الرد.</div>
+        <a class="btn btn-gold btn-sm" href="subscriptions.html"><span class="ico" data-ico="crown"></span> ترقية الخطة</a>
+      </div>` : `
+      <div class="chat-foot">
+        <button class="icon-btn" title="إرفاق ملف"><span class="ico" data-ico="paperclip"></span></button>
+        <input class="input" id="chat-input" placeholder="اكتب رسالتك هنا..." aria-label="اكتب رسالة">
+        <button class="btn btn-gold btn-sm" id="chat-send"><span class="ico" data-ico="send"></span> إرسال</button>
+      </div>`}`;
+
+  const body = document.getElementById('chat-body');
+  body.scrollTop = body.scrollHeight;
+
+  if (!locked) {
+    const send = () => {
+      const inp = document.getElementById('chat-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const arr = (sentStore()[c.id] || []).slice();
+      arr.push({ from: 'me', text: txt, at: Date.now() });
+      AYZR.store.set('sentMessages', Object.assign({}, sentStore(), { [c.id]: arr }));
+      inp.value = '';
+      renderChat(); renderList();
+    };
+    document.getElementById('chat-send').addEventListener('click', send);
+    document.getElementById('chat-input').addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+    if (window.innerWidth > 768) document.getElementById('chat-input').focus();
+  }
+}
+
+function render() { renderList(); renderChat(); }
+document.getElementById('chat-q').addEventListener('input', e => { q = e.target.value; renderList(); });
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-ico="paperclip"]')) AYZR.ui.toast('المرفقات', 'رفع الملفات متاح في النسخة المتصلة بالخادم (S3-compatible).', 'gold');
+});
+render();
+</script>
+</body>
+</html>

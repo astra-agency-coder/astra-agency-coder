@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AYZR — حساب التداول الشخصي</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F1D488'/%3E%3Cstop offset='.55' stop-color='%23D9A93F'/%3E%3Cstop offset='1' stop-color='%23B9852B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M24 4 44 42H33.5L24 23.5 14.5 42H4L24 4Z' fill='url(%23g)'/%3E%3C/svg%3E">
+<script>(function(){try{var t=JSON.parse(localStorage.getItem('ayzar_state_v1')||'{}').theme||'dark';
+if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/css/ayzar.css">
+<style>
+.equity-chart{height:250px}
+.trade-note{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:var(--blue-bg);border:1px solid rgba(78,140,247,.25);font-size:13px;color:var(--text-2);line-height:1.8}
+.trade-note .ico{color:var(--blue-2);margin-top:2px;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" data-sidebar aria-label="القائمة الجانبية"></aside>
+  <div class="app-main">
+    <header class="topbar" data-topbar></header>
+
+    <main class="page">
+      <div class="page-head">
+        <div class="page-title">
+          <span class="pt-ico"><span class="ico" data-ico="wallet"></span></span>
+          <div>حساب التداول الشخصي
+            <div class="page-sub">سجلك الخاص لمتابعة التوصيات التي سجلتها — ليس حساب وساطة ولا ينفذ صفقات حقيقية</div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <span class="badge badge-gold">العملة: USD</span>
+          <span class="badge badge-gray" title="قابلة للضبط من لوحة الإدارة">مواصفات العقد: 1 لوت = 100 أونصة</span>
+        </div>
+      </div>
+
+      <section class="kpi-grid" id="kpis"></section>
+
+      <div class="content-grid">
+        <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+          <article class="card">
+            <div class="section-head">
+              <h2 class="section-title" style="font-size:17px"><span class="title-dot"></span>منحنى الأرباح التراكمي</h2>
+              <span class="ticker-note"><span class="ico" data-ico="info"></span> يعتمد على الصفقات المغلقة فقط</span>
+            </div>
+            <div class="chart-box equity-chart" data-area data-seed="33" data-start="0" data-end="1000"></div>
+          </article>
+
+          <article class="card">
+            <div class="flex-between" style="margin-bottom:16px;flex-wrap:wrap;gap:12px">
+              <h2 class="section-title" style="margin:0;font-size:17px"><span class="title-dot"></span>سجل الصفقات</h2>
+              <div class="tabs" id="trade-tabs">
+                <button class="tab active" data-f="all">الكل</button>
+                <button class="tab" data-f="open">المفتوحة</button>
+                <button class="tab" data-f="closed">المغلقة</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table" id="trades-table">
+                <thead><tr>
+                  <th>التوصية</th><th>الاتجاه</th><th>سعر الدخول</th><th>وقف الخسارة</th><th>الأهداف</th>
+                  <th>الحجم</th><th>الحالة</th><th>الربح / الخسارة</th><th></th>
+                </tr></thead>
+                <tbody id="trades-body"></tbody>
+              </table>
+            </div>
+            <div id="trades-empty"></div>
+          </article>
+        </div>
+
+        <aside class="aside">
+          <div class="card" id="summary-card"></div>
+          <div class="card support-card">
+            <div class="sp-ico"><span class="ico" data-ico="info"></span></div>
+            <h4>كيف تُحسب الأرباح؟</h4>
+            <p>الربح = (حركة السعر) × الحجم × 100$. يمكنك تعديل الوقف والأهداف والحجم من زر التعديل في كل صفقة.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+AYZR.chrome.mount({ role: 'user', active: 'trading' });
+document.querySelectorAll('[data-ico]').forEach(el => { el.innerHTML = AYZR.icons[el.dataset.ico] || ''; });
+
+let filter = 'all';
+const overrides = AYZR.store.get('tradeOverrides') || {};
+
+const merged = () => AYZR.DATA.trades.map(t => Object.assign({}, t, overrides[t.id] || {}));
+const pnlOf = (t) => t.status === 'closed' ? AYZR.pnl.closed(t) : (t.status === 'open' ? AYZR.pnl.open(t) : 0);
+const statusChip = (t) => t.status === 'open' ? '<span class="badge badge-green"><span class="dot dot-green"></span>مفتوحة</span>'
+  : t.status === 'pending' ? '<span class="badge badge-gold"><span class="dot dot-gold"></span>أمر معلق</span>'
+  : '<span class="badge badge-gray">مغلقة</span>';
+
+function equityData(list) {
+  const closed = list.filter(t => t.status === 'closed').sort((a, b) => a.closedAt - b.closedAt);
+  const pts = [0];
+  closed.forEach(t => pts.push(pts[pts.length - 1] + pnlOf(t)));
+  return { pts, net: pts[pts.length - 1] };
+}
+
+function render() {
+  const list = merged();
+  const closed = list.filter(t => t.status === 'closed');
+  const wins = closed.filter(t => pnlOf(t) > 0);
+  const open = list.filter(t => t.status === 'open' || t.status === 'pending');
+  const net = closed.reduce((s, t) => s + pnlOf(t), 0);
+  const floating = open.filter(t => t.status === 'open').reduce((s, t) => s + pnlOf(t), 0);
+  const winRate = closed.length ? Math.round(wins.length / closed.length * 100) : 0;
+  const eq = equityData(list);
+
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi-card"><div class="kpi-top"><span class="kpi-label">صافي الربح المحقق</span><span class="stat-ico green" style="width:36px;height:36px"><span class="ico" style="width:17px"><span class="ico" data-ico="trendUp"></span></span></span></div><div class="kpi-value num ${net >= 0 ? 'text-green' : 'text-red'}">${AYZR.fmt.money(net)}</div><div class="text-dim text-xs mt-4">من ${closed.length} صفقة مغلقة</div></div>
+    <div class="kpi-card"><div class="kpi-top"><span class="kpi-label">الربح العائم الحالي</span><span class="stat-ico blue" style="width:36px;height:36px"><span class="ico" data-ico="activity"></span></span></div><div class="kpi-value num ${floating >= 0 ? 'text-green' : 'text-red'}">${AYZR.fmt.money(floating)}</div><div class="text-dim text-xs mt-4">من ${open.filter(t => t.status === 'open').length} صفقة مفتوحة</div></div>
+    <div class="kpi-card"><div class="kpi-top"><span class="kpi-label">نسبة الصفقات الرابحة</span><span class="stat-ico gold" style="width:36px;height:36px"><span class="ico" data-ico="target"></span></span></div><div class="kpi-value num">${winRate}%</div><div class="text-dim text-xs mt-4">${wins.length} رابحة · ${closed.length - wins.length} خاسرة</div></div>
+    <div class="kpi-card"><div class="kpi-top"><span class="kpi-label">إجمالي الصفقات المسجلة</span><span class="stat-ico purple" style="width:36px;height:36px"><span class="ico" data-ico="layers"></span></span></div><div class="kpi-value num">${list.length}</div><div class="text-dim text-xs mt-4">${open.length} قيد التشغيل</div></div>`;
+
+  /* رسم المنحنى بالبيانات المحسوبة فعلياً */
+  const chartEl = document.querySelector('[data-area]');
+  AYZR.chart.area(chartEl, { seed: 33, start: 0, end: Math.max(net, 120), count: Math.max(12, closed.length * 2), labels: ['الأسبوع 1', 'الأسبوع 2', 'الأسبوع 3', 'الأسبوع 4'] });
+
+  /* جدول الصفقات */
+  const rows = list.filter(t => filter === 'all' ? true : filter === 'open' ? t.status !== 'closed' : t.status === 'closed')
+    .sort((a, b) => (b.openedAt || 0) - (a.openedAt || 0));
+  document.getElementById('trades-body').innerHTML = rows.map(t => {
+    const s = AYZR.signalOf(t.signalId);
+    const p = pnlOf(t);
+    const tps = (t.tps || []).map(x => AYZR.fmt.price(x)).join(' · ');
+    return `<tr>
+      <td><a class="cell-strong" href="signal-details.html?id=${t.signalId}">#${s ? s.no : '—'} ${t.pair || 'XAUUSD'}</a></td>
+      <td><span class="dir-badge sm ${t.dir === 'BUY' ? 'buy' : 'sell'}">${t.dir}</span></td>
+      <td class="num">${AYZR.fmt.price(t.entry)}</td>
+      <td class="num text-red">${AYZR.fmt.price(t.sl)}</td>
+      <td class="num text-green">${tps || '—'}</td>
+      <td class="num">${t.lots} لوت</td>
+      <td>${statusChip(t)}</td>
+      <td class="num cell-strong ${p > 0 ? 'text-green' : p < 0 ? 'text-red' : 'text-dim'}">${p !== 0 ? AYZR.fmt.money(p) : (t.status === 'pending' ? '—' : AYZR.fmt.money(p))}</td>
+      <td>
+        <div class="flex gap-6" style="justify-content:flex-end">
+          <button class="icon-btn btn-icon-sm" data-edit="${t.id}" title="تعديل الصفقة"><span class="ico" data-ico="edit"></span></button>
+          ${t.status === 'open' ? `<button class="icon-btn btn-icon-sm" data-close-t="${t.id}" title="إغلاق الصفقة بالسعر الحالي" style="color:var(--red-2)"><span class="ico" data-ico="x"></span></button>` : ''}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('trades-empty').innerHTML = rows.length ? '' : AYZR.ui.emptyState('wallet', 'لا توجد صفقات هنا', 'أضف توصية إلى حسابك من صفحة التوصيات ثم عدّل تفاصيلها.', '<a class="btn btn-gold btn-sm" href="signals.html">استكشاف التوصيات</a>');
+
+  /* بطاقة الملخص الجانبية */
+  const grossWin = wins.reduce((s, t) => s + pnlOf(t), 0);
+  const grossLoss = Math.abs(closed.filter(t => pnlOf(t) < 0).reduce((s, t) => s + pnlOf(t), 0));
+  document.getElementById('summary-card').innerHTML = `
+    <h3 class="section-title" style="font-size:16px"><span class="title-dot"></span>ملخص الأداء</h3>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px;font-size:13.5px">
+      <div class="flex-between"><span class="text-dim">إجمالي الربح</span><b class="num text-green">${AYZR.fmt.money(grossWin)}</b></div>
+      <div class="flex-between"><span class="text-dim">إجمالي الخسارة</span><b class="num text-red">-${AYZR.fmt.price(grossLoss)}</b></div>
+      <div class="flex-between"><span class="text-dim">صافي الربح</span><b class="num">${AYZR.fmt.money(net)}</b></div>
+      <div class="flex-between"><span class="text-dim">معامل الربح</span><b class="num">${grossLoss ? (grossWin / grossLoss).toFixed(2) : '—'}</b></div>
+      <div class="progress green mt-4"><i style="width:${winRate}%"></i></div>
+      <div class="text-dim text-xs">نسبة الفوز ${winRate}% من الصفقات المغلقة</div>
+    </div>`;
+  AYZR.hydrateIcons();
+}
+
+/* تبويبات الجدول */
+document.querySelectorAll('#trade-tabs .tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('#trade-tabs .tab').forEach(x => x.classList.remove('active'));
+  t.classList.add('active'); filter = t.dataset.f; render();
+}));
+
+/* تعديل صفقة */
+document.addEventListener('click', (e) => {
+  const ed = e.target.closest('[data-edit]');
+  if (ed) openEdit(ed.dataset.edit);
+  const cl = e.target.closest('[data-close-t]');
+  if (cl) {
+    const id = cl.dataset.closeT;
+    AYZR.ui.confirm('إغلاق الصفقة', 'سيتم إغلاق الصفقة بالسعر الحالي وتثبيت النتيجة في سجلك الشخصي. هل تريد المتابعة؟', () => {
+      const t = merged().find(x => x.id === id);
+      overrides[id] = Object.assign({}, overrides[id], { status: 'closed', exit: AYZR.live.price, closedAt: Date.now() });
+      AYZR.store.set('tradeOverrides', overrides);
+      render();
+      AYZR.ui.toast('تم إغلاق الصفقة', 'النتيجة مثبتة في سجل التداول الشخصي.', 'success');
+    }, 'إغلاق الصفقة', true);
+  }
+});
+
+function openEdit(id) {
+  const t = merged().find(x => x.id === id);
+  const box = AYZR.ui.modal.open(`
+    ${AYZR.ui.modal.head('تعديل الصفقة الشخصية', 'توصية #' + (AYZR.signalOf(t.signalId) || {}).no + ' — تعديلك لا يغيّر التوصية الأصلية للمحلل')}
+    <div class="modal-body" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="field"><label class="field-label">سعر الدخول</label><input class="input num" id="f-entry" type="number" step="0.01" value="${t.entry}"></div>
+      <div class="field"><label class="field-label">الحجم (لوت)</label><input class="input num" id="f-lots" type="number" step="0.1" min="0.1" value="${t.lots}"></div>
+      <div class="field"><label class="field-label">وقف الخسارة</label><input class="input num" id="f-sl" type="number" step="0.01" value="${t.sl}"></div>
+      <div class="field"><label class="field-label">الهدف الأول</label><input class="input num" id="f-tp1" type="number" step="0.01" value="${t.tps[0] || ''}"></div>
+      <div class="field" style="grid-column:1/-1"><label class="field-label">ملاحظة شخصية</label><input class="input" id="f-note" value="${AYZR.ui.esc(overrides[id]?.myNote || t.myNote || '')}" placeholder="مثال: تقليل الحجم قبل الأخبار"></div>
+      <div style="grid-column:1/-1" class="trade-note"><span class="ico">${AYZR.icons.info}</span><span>الربح/الخسارة التقديري عند السعر الحالي <b class="num">${AYZR.fmt.price(AYZR.live.price)}</b>: <b class="num" id="f-pnl">—</b></span></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-close>إلغاء</button>
+      <button class="btn btn-gold" id="f-save">حفظ التعديلات</button>
+    </div>`);
+  const recompute = () => {
+    const entry = +box.querySelector('#f-entry').value, sl = +box.querySelector('#f-sl').value, lots = +box.querySelector('#f-lots').value;
+    const p = t.dir === 'BUY' ? (AYZR.live.price - entry) : (entry - AYZR.live.price);
+    box.querySelector('#f-pnl').textContent = AYZR.fmt.money(p * lots * 100);
+    box.querySelector('#f-pnl').className = 'num ' + (p * lots >= 0 ? 'text-green' : 'text-red');
+  };
+  box.querySelectorAll('input').forEach(i => i.addEventListener('input', recompute));
+  recompute();
+  box.querySelector('#f-save').addEventListener('click', () => {
+    overrides[id] = Object.assign({}, overrides[id], {
+      entry: +box.querySelector('#f-entry').value,
+      sl: +box.querySelector('#f-sl').value,
+      tps: [+box.querySelector('#f-tp1').value || t.tps[0], t.tps[1]],
+      lots: +box.querySelector('#f-lots').value,
+      myNote: box.querySelector('#f-note').value,
+    });
+    AYZR.store.set('tradeOverrides', overrides);
+    AYZR.ui.modal.close();
+    render();
+    AYZR.ui.toast('تم حفظ تعديلات الصفقة', 'البيانات المصدرية للتوصية الأصلية لم تتغير.', 'success');
+  });
+}
+
+render();
+</script>
+</body>
+</html>

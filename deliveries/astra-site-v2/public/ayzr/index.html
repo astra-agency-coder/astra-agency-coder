@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AYZR — الرئيسية | تداول أذكى</title>
+<meta name="description" content="AYZR — منصة توصيات تداول الذهب XAUUSD: توصيات احترافية، تحليل دقيق، مجتمع متفاعل.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F1D488'/%3E%3Cstop offset='.55' stop-color='%23D9A93F'/%3E%3Cstop offset='1' stop-color='%23B9852B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M24 4 44 42H33.5L24 23.5 14.5 42H4L24 4Z' fill='url(%23g)'/%3E%3C/svg%3E">
+<script>
+/* تفعيل المظهر قبل الرسم لتجنب الوميض */
+(function(){try{var t=JSON.parse(localStorage.getItem('ayzar_state_v1')||'{}').theme||'dark';
+if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+<link rel="stylesheet" href="assets/css/ayzar.css">
+<style>
+/* أنماط خاصة بالصفحة الرئيسية */
+.news-row{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;transition:background .15s ease;cursor:pointer}
+.news-row:hover{background:var(--bg-4)}
+.news-row .nr-title{font-size:13px;font-weight:600;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.news-row .nr-meta{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11.5px;color:var(--text-3)}
+.news-row .nr-thumb{width:56px;height:56px;border-radius:11px;object-fit:cover;flex-shrink:0;border:1px solid var(--border);order:2}
+html[dir="ltr"] .news-row .nr-thumb{order:0}
+.shortcuts{display:flex;gap:8px;flex-wrap:wrap}
+.home-aside .card{padding:16px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" data-sidebar aria-label="القائمة الجانبية"></aside>
+
+  <div class="app-main">
+    <header class="topbar" data-topbar></header>
+
+    <main class="page">
+      <!-- البانر الرئيسي + بطاقة السعر -->
+      <section class="hero-row">
+        <div class="hero fade-up">
+          <div class="hero-art"><img src="assets/img/hero-banner.jpg" alt="تداول الذهب مع AYZR"></div>
+          <div class="hero-content">
+            <h1 class="hero-title">تداول أذكى .. مع <span class="gold-text">AYZR</span></h1>
+            <p class="hero-sub">توصيات احترافية <span class="sep">•</span> تحليل دقيق <span class="sep">•</span> مجتمع متفاعل</p>
+            <a class="btn btn-gold btn-lg hero-cta" href="signals.html">استكشف التوصيات <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px;transform:scaleX(-1)"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></a>
+          </div>
+        </div>
+
+        <!-- بطاقة السعر الذهبية -->
+        <div class="card card-gold price-card fade-up delay-1">
+          <div class="pc-art"><img src="assets/img/news-gold.jpg" alt="XAUUSD ذهب"></div>
+          <div class="pc-body">
+            <div class="pc-pair">XAUUSD</div>
+            <div class="pc-kind">GOLD</div>
+            <div class="pc-price num" data-live-price>4,250.75</div>
+            <div class="pc-change num"><svg viewBox="0 0 24 24" fill="currentColor" data-live-arrow style="width:15px;height:15px"><path d="M12 4l7 8h-4.5v8h-5v-8H5l7-8Z"/></svg><span data-live-pct>+1.32%</span></div>
+          </div>
+          <div class="pc-spark" data-spark data-seed="7" data-up="true"></div>
+        </div>
+      </section>
+
+      <!-- إحصائيات المنصة -->
+      <section class="stat-grid fade-up delay-2" id="stats-row">
+        <div class="stat-card"><div class="stat-ico blue" style="order:2"><span class="ico" data-ico="users"></span></div><div style="order:1"><div class="stat-value num" data-stat="users">248K+</div><div class="stat-label">مستخدم نشط</div></div></div>
+        <div class="stat-card"><div class="stat-ico gold" style="order:2"><span class="ico" data-ico="diamond"></span></div><div style="order:1"><div class="stat-value num" data-stat="signals">12.5K+</div><div class="stat-label">توصية منشورة</div></div></div>
+        <div class="stat-card"><div class="stat-ico amber" style="order:2"><span class="ico" data-ico="trophy"></span></div><div style="order:1"><div class="stat-value num" data-stat="winrate">98%</div><div class="stat-label">دقة التوصيات</div></div></div>
+        <div class="stat-card"><div class="stat-ico blue" style="order:2"><span class="ico" data-ico="chart"></span></div><div style="order:1"><div class="stat-value num text-green" data-stat="gain">+245%</div><div class="stat-label">أرباح المحفظة</div></div></div>
+      </section>
+
+      <!-- اختصارات الأقسام -->
+      <section class="shortcuts fade-up delay-3" aria-label="اختصارات الأقسام" id="shortcuts"></section>
+
+      <div class="content-grid">
+        <!-- العمود الرئيسي -->
+        <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+          <!-- التوصية المميزة -->
+          <section id="featured-signal" aria-label="أحدث توصية"></section>
+
+          <!-- المزيد من التوصيات -->
+          <section>
+            <div class="section-head">
+              <h2 class="section-title"><span class="title-dot"></span>المزيد من التوصيات</h2>
+              <a class="link-more" href="signals.html">عرض الكل <span class="ico" data-ico="chevEnd"></span></a>
+            </div>
+            <div class="cards-grid" id="more-signals"></div>
+          </section>
+        </div>
+
+        <!-- العمود الجانبي -->
+        <aside class="aside home-aside">
+          <div class="card">
+            <div class="section-head" style="margin-bottom:6px">
+              <h3 class="section-title" style="font-size:16px">أحدث الأخبار</h3>
+              <a class="link-more" href="news.html">عرض الكل</a>
+            </div>
+            <div id="home-news"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-head" style="margin-bottom:6px">
+              <h3 class="section-title" style="font-size:16px">أفضل المحللين</h3>
+              <a class="link-more" href="signals.html?view=analysts">عرض الكل</a>
+            </div>
+            <div class="rank-list" id="top-analysts"></div>
+          </div>
+
+          <div class="card support-card">
+            <div class="sp-ico"><span class="ico" data-ico="headset"></span></div>
+            <h4>تحتاج إلى مساعدة؟</h4>
+            <p>فريق الدعم جاهز لمساعدتك في أي وقت.</p>
+            <a class="btn btn-gold" href="support.html">تواصل معنا</a>
+          </div>
+        </aside>
+      </div>
+
+      <footer style="text-align:center;color:var(--text-3);font-size:12.5px;padding:6px 0 2px">
+        © 2026 AYZR — Trade Smarter · منصة توصيات الذهب XAUUSD · وضع عرض تجريبي للتصميم
+      </footer>
+    </main>
+  </div>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+AYZR.chrome.mount({ role: 'user', active: 'home' });
+
+/* استبدال الأيقونات المعلّمة */
+document.querySelectorAll('[data-ico]').forEach(el => { el.innerHTML = AYZR.icons[el.dataset.ico] || ''; });
+
+/* الإحصائيات من طبقة البيانات (لا أرقام ثابتة) */
+(function () {
+  const ov = AYZR.DATA.admin.overview;
+  const fmtK = n => n >= 1000 ? (n / 1000).toFixed(n % 1000 ? 1 : 0).replace(/\.0$/, '') + 'K+' : n;
+  document.querySelector('[data-stat="users"]').textContent = fmtK(ov.totalUsers);
+  document.querySelector('[data-stat="signals"]').textContent = fmtK(ov.signalsCount);
+  document.querySelector('[data-stat="winrate"]').textContent = AYZR.DATA.analysts[0].winRate + '%';
+})();
+
+/* الاختصارات */
+(function () {
+  const items = [
+    ['trend', 'التوصيات', 'signals.html'],
+    ['wallet', 'حساب التداول', 'trading-account.html'],
+    ['news', 'الأخبار', 'news.html'],
+    ['report', 'التقرير اليومي', 'daily-report.html'],
+    ['community', 'المجتمع', 'community.html'],
+    ['msg', 'الرسائل', 'messages.html'],
+    ['crown', 'الاشتراكات', 'subscriptions.html'],
+    ['support', 'الدعم الفني', 'support.html'],
+  ];
+  document.getElementById('shortcuts').innerHTML =
+    items.map(([ic, label, href]) => `<a class="chip" href="${href}"><span class="ico" style="width:1em">${AYZR.icons[ic]}</span>${label}</a>`).join('');
+})();
+
+/* التوصية المميزة + المزيد */
+(function () {
+  const feat = AYZR.signalOf('s-2418');
+  document.getElementById('featured-signal').innerHTML = AYZR.ui.signalCard(feat, { featured: true });
+  const ids = ['s-2417', 's-2415', 's-2416'];
+  document.getElementById('more-signals').innerHTML =
+    ids.map(id => AYZR.ui.signalCard(AYZR.signalOf(id))).join('');
+  AYZR.initCharts();
+})();
+
+/* الأخبار والمحللون */
+(function () {
+  const row = n => `
+    <a class="news-row" href="news.html#n-${n.id}">
+      <div style="min-width:0">
+        <div class="nr-title">${AYZR.ui.esc(n.title)}</div>
+        <div class="nr-meta"><span class="impact-dot ${n.impact === 'high' ? 'impact-high' : n.impact === 'medium' ? 'impact-medium' : 'impact-low'}"><i></i></span> ${AYZR.fmt.ago(n.at)}</div>
+      </div>
+      <img class="nr-thumb" src="${n.img}" alt="" loading="lazy">
+    </a>`;
+  document.getElementById('home-news').innerHTML = AYZR.DATA.news.slice(0, 3).map(row).join('');
+  document.getElementById('top-analysts').innerHTML = AYZR.DATA.analysts
+    .map((a, i) => AYZR.ui.rankRow({ name: a.name, avatar: a.avatar, gainPct: a.gain }, i, 'signals.html?view=analysts')).join('');
+})();
+</script>
+</body>
+</html>

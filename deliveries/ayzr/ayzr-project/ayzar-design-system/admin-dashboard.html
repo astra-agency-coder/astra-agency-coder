@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AYZR — لوحة الإدارة (Super Admin)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F1D488'/%3E%3Cstop offset='.55' stop-color='%23D9A93F'/%3E%3Cstop offset='1' stop-color='%23B9852B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M24 4 44 42H33.5L24 23.5 14.5 42H4L24 4Z' fill='url(%23g)'/%3E%3C/svg%3E">
+<script>(function(){try{var t=JSON.parse(localStorage.getItem('ayzar_state_v1')||'{}').theme||'dark';
+if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/css/ayzar.css">
+<style>
+.lab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.lab-btn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px;border-radius:14px;background:var(--bg-2);border:1px solid var(--border);cursor:pointer;transition:all .2s ease;font-size:13px;font-weight:600;color:var(--text-2);text-align:center}
+.lab-btn:hover{border-color:var(--gold-line);color:var(--gold-300);transform:translateY(-2px)}
+.lab-btn .ico{color:var(--gold-400);width:22px}
+.audit-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.audit-row:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" data-sidebar aria-label="القائمة الجانبية"></aside>
+  <div class="app-main">
+    <header class="topbar" data-topbar></header>
+
+    <main class="page">
+      <div class="page-head">
+        <div class="page-title">
+          <span class="pt-ico"><span class="ico" data-ico="shield"></span></span>
+          <div>لوحة الإدارة — Super Admin
+            <div class="page-sub">صلاحيات كاملة: المستخدمون، التوصيات، النتائج الرسمية، الخطط، المحتوى، وسجل التدقيق</div>
+          </div>
+        </div>
+        <div class="toolbar"><span class="badge badge-gold" id="role-badge">صلاحيات المالك</span></div>
+      </div>
+
+      <!-- نظرة عامة -->
+      <section class="kpi-grid" id="ad-kpis"></section>
+
+      <div class="split-2">
+        <article class="card">
+          <div class="section-head"><h3 class="section-title" style="font-size:16px"><span class="title-dot"></span>الإيرادات الشهرية (ألف $)</h3><span class="badge badge-green">+18.6% سنوياً</span></div>
+          <div class="chart-box" style="height:230px" id="ad-revenue"></div>
+        </article>
+        <article class="card">
+          <div class="section-head"><h3 class="section-title" style="font-size:16px"><span class="title-dot"></span>توزيع الخطط</h3></div>
+          <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+            <div id="ad-donut" style="width:180px"></div>
+            <div id="ad-legend" style="flex:1;min-width:150px;display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- المستخدمون -->
+      <article class="card" id="users">
+        <div class="flex-between" style="margin-bottom:16px;flex-wrap:wrap;gap:12px">
+          <h3 class="section-title" style="margin:0;font-size:17px"><span class="title-dot"></span>إدارة المستخدمين</h3>
+          <div class="toolbar">
+            <div class="search-box" style="height:40px;min-width:200px"><input type="search" id="ad-q" placeholder="بحث بالاسم أو البريد..."><span style="color:var(--text-3)"><span class="ico" data-ico="search"></span></span></div>
+            <select class="select" id="ad-status" style="width:150px"><option value="all">كل الحالات</option><option value="active">نشط</option><option value="suspended">موقوف</option></select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>المستخدم</th><th>الخطة</th><th>تاريخ التسجيل</th><th>الصفقات</th><th>آخر نشاط</th><th>الحالة</th><th></th></tr></thead>
+            <tbody id="users-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="users-pager"></div>
+      </article>
+
+      <!-- التوصيات والنتائج الرسمية -->
+      <article class="card" id="signals">
+        <div class="section-head"><h3 class="section-title" style="font-size:17px"><span class="title-dot"></span>النتائج الرسمية — اعتماد الإدارة</h3><span class="badge badge-gray">المحلل لا يستطيع تعديلها بعد الاعتماد</span></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>التوصية</th><th>المحلل</th><th>الاتجاه</th><th>الدخول</th><th>الإغلاق</th><th>النتيجة</th><th>الاعتماد</th></tr></thead>
+            <tbody id="results-body"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- الخطط -->
+      <article class="card" id="plans">
+        <div class="section-head"><h3 class="section-title" style="font-size:17px"><span class="title-dot"></span>الخطط والاشتراكات</h3><button class="btn btn-dark btn-sm" id="add-plan"><span class="ico" data-ico="plus"></span> خطة جديدة</button></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>الخطة</th><th>السعر الشهري</th><th>المشتركون</th><th>حد الصداقة</th><th>الحالة</th><th></th></tr></thead>
+            <tbody id="plans-body"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- المحتوى -->
+      <div class="split-2" id="content">
+        <article class="card">
+          <div class="section-head"><h3 class="section-title" style="font-size:16px"><span class="title-dot"></span>الأخبار والتقارير</h3></div>
+          <div style="display:flex;flex-direction:column;gap:10px" id="content-list"></div>
+          <button class="btn btn-gold btn-block mt-16" id="publish-report"><span class="ico" data-ico="report"></span> نشر تقرير يومي جديد</button>
+        </article>
+        <article class="card" id="audit">
+          <div class="section-head"><h3 class="section-title" style="font-size:16px"><span class="title-dot"></span>سجل التدقيق (Audit Log)</h3></div>
+          <div id="audit-list"></div>
+        </article>
+      </div>
+
+      <!-- مختبر التجربة -->
+      <article class="card card-gold" id="lab">
+        <div class="section-head"><h3 class="section-title" style="font-size:17px"><span class="title-dot"></span>AYZR Experience Lab — وضع التجربة</h3><span class="badge badge-gold">Demo Mode مفعّل</span></div>
+        <p class="text-dim text-sm" style="line-height:1.9">جرّب المنصة كاملة قبل الإطلاق: تنقل بين الواجهات، بدّل الخطة لرؤية تغير الصلاحيات فوراً، ولّد بيانات تجريبية، وأعد ضبط الوضع التجريبي (محصور ببيئة التجربة فقط — لا يعمل على الإنتاج).</p>
+        <div class="lab-grid mt-16">
+          <a class="lab-btn" href="index.html"><span class="ico" data-ico="home"></span>Preview<br>User App</a>
+          <a class="lab-btn" href="analyst-dashboard.html"><span class="ico" data-ico="trend"></span>Preview<br>Analyst</a>
+          <a class="lab-btn" href="admin-dashboard.html"><span class="ico" data-ico="shield"></span>Preview<br>Super Admin</a>
+          <a class="lab-btn" href="../ayzar-react/index.html?as=admin#/admin"><span class="ico" data-ico="msg"></span>Channel<br>React Preview</a>
+          <a class="lab-btn" href="signals.html"><span class="ico" data-ico="layers"></span>Preview<br>Mobile Layout</a>
+          <button class="lab-btn" id="lab-switch"><span class="ico" data-ico="refresh"></span>Switch<br>Subscription Plan</button>
+          <button class="lab-btn" id="lab-simulate"><span class="ico" data-ico="trend"></span>Simulate<br>Signal</button>
+          <button class="lab-btn" id="lab-notif"><span class="ico" data-ico="bell"></span>Simulate<br>Notification</button>
+          <button class="lab-btn" id="lab-users"><span class="ico" data-ico="users"></span>Generate<br>Demo Users</button>
+          <button class="lab-btn" id="lab-reset" style="border-color:rgba(246,70,93,.4);color:var(--red-2)"><span class="ico" style="color:var(--red)" data-ico="refresh"></span>Reset<br>Demo Data</button>
+        </div>
+      </article>
+    </main>
+  </div>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/ui.js"></script>
+<script>
+AYZR.chrome.mount({ role: 'admin', active: 'ad-home' });
+document.querySelectorAll('[data-ico]').forEach(el => { el.innerHTML = AYZR.icons[el.dataset.ico] || ''; });
+
+const OV = AYZR.DATA.admin;
+const fmtCompact = n => n >= 1000000 ? (n / 1000000).toFixed(1) + 'M' : n >= 1000 ? (n / 1000).toFixed(n % 1000 ? 1 : 0).replace(/\.0$/, '') + 'K' : n;
+
+/* KPIs */
+document.getElementById('ad-kpis').innerHTML = [
+  ['إجمالي المستخدمين', fmtCompact(OV.overview.totalUsers), 'users', 'blue', '+386 اليوم'],
+  ['نشط الآن', fmtCompact(OV.overview.activeNow), 'activity', 'green', 'اتصالات مباشرة'],
+  ['اشتراكات نشطة', fmtCompact(OV.overview.activeSubs), 'crown', 'gold', `${fmtCompact(OV.overview.expiredSubs)} منتهية`],
+  ['توصيات منشورة', fmtCompact(OV.overview.signalsCount), 'trend', 'purple', `${AYZR.allSignals().filter(s=>s.status==='active').length} نشطة الآن`],
+  ['صفقات مسجلة', fmtCompact(OV.overview.registeredTrades), 'wallet', 'amber', 'في حسابات المستخدمين'],
+  ['تذاكر دعم مفتوحة', OV.overview.openTickets, 'support', 'red', 'متوسط الرد 4 ساعات'],
+].map(([l, v, ic, cl, d]) => `
+  <div class="kpi-card"><div class="kpi-top"><span class="kpi-label">${l}</span><span class="stat-ico ${cl}" style="width:34px;height:34px"><span class="ico" data-ico="${ic}"></span></span></div>
+  <div class="kpi-value num">${v}</div><div class="text-dim text-xs mt-4">${d}</div></div>`).join('');
+
+/* الرسوم */
+AYZR.chart.area(document.getElementById('ad-revenue'), { seed: 44, start: 150, end: OV.revenueSeries[OV.revenueSeries.length - 1], count: 40, labels: ['يناير', 'أبريل', 'يوليو', 'أكتوبر', 'ديسمبر'] });
+AYZR.chart.donut(document.getElementById('ad-donut'), { data: OV.planDistribution, size: 175, thick: 26 });
+document.getElementById('ad-legend').innerHTML = OV.planDistribution.map(d => `
+  <div class="flex-between text-sm"><span class="flex items-center gap-8"><i style="width:11px;height:11px;border-radius:50%;background:${d.color};display:inline-block"></i>${d.plan}</span><b class="num">${fmtCompact(d.value)}</b></div>`).join('');
+
+/* المستخدمون: بحث + فلترة + ترقيم */
+let page = 1, perPage = 5, uq = '', ust = 'all';
+function filteredUsers() {
+  return AYZR.DATA.users.filter(u => {
+    if (ust !== 'all' && u.status !== ust) return false;
+    if (uq && !u.name.includes(uq)) return false;
+    return true;
+  });
+}
+function renderUsers() {
+  const list = filteredUsers();
+  const pages = Math.max(1, Math.ceil(list.length / perPage));
+  page = Math.min(page, pages);
+  const slice = list.slice((page - 1) * perPage, page * perPage);
+  document.getElementById('users-body').innerHTML = slice.map(u => `
+    <tr>
+      <td><div class="flex items-center gap-10">${AYZR.ui.avatar(u.avatar, u.name, 'avatar-sm')}<div><div class="cell-strong">${AYZR.ui.esc(u.name)}</div><div class="text-dim text-xs num">${u.id.toUpperCase()}</div></div></div></td>
+      <td>${AYZR.ui.planPill(u.plan)}</td>
+      <td class="text-dim">${AYZR.fmt.dateShort(u.joinedAt)}</td>
+      <td class="num">${u.trades}</td>
+      <td class="text-dim">${AYZR.fmt.ago(u.lastActive)}</td>
+      <td>${u.status === 'active' ? '<span class="badge badge-green">نشط</span>' : '<span class="badge badge-red">موقوف</span>'}</td>
+      <td><div class="flex gap-6" style="justify-content:flex-end">
+        <button class="icon-btn btn-icon-sm" title="عرض الملف"><span class="ico" data-ico="user"></span></button>
+        <button class="btn ${u.status === 'active' ? 'btn-red' : 'btn-green'} btn-sm" data-suspend="${u.id}">${u.status === 'active' ? 'تعليق' : 'تفعيل'}</button>
+      </div></td>
+    </tr>`).join('');
+  document.getElementById('users-pager').innerHTML = list.length > perPage ? `
+    <button class="page-btn" data-page="${page - 1}" ${page === 1 ? 'disabled' : ''}><span class="ico" data-ico="chevStart"></span></button>
+    ${Array.from({ length: pages }, (_, i) => `<button class="page-btn ${i + 1 === page ? 'active' : ''}" data-page="${i + 1}" class="num">${i + 1}</button>`).join('')}
+    <button class="page-btn" data-page="${page + 1}" ${page === pages ? 'disabled' : ''}><span class="ico" data-ico="chevEnd"></span></button>` : '';
+  document.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => { page = +b.dataset.page; renderUsers(); }));
+  document.querySelectorAll('[data-suspend]').forEach(b => b.addEventListener('click', () => {
+    const u = AYZR.userOf(b.dataset.suspend);
+    const suspending = u.status === 'active';
+    AYZR.ui.confirm(suspending ? 'تعليق الحساب' : 'إعادة تفعيل الحساب',
+      suspending ? `سيتم تعليق حساب <b>${u.name}</b> — لا يستطيع الدخول حتى إعادة التفعيل. يُسجل الإجراء في سجل التدقيق.` : `سيُعاد تفعيل حساب <b>${u.name}</b>.`,
+      () => { u.status = suspending ? 'suspended' : 'active'; addAudit(suspending ? 'تعليق حساب مستخدم' : 'إعادة تفعيل حساب', 'user ' + u.id, 'user'); renderUsers(); AYZR.ui.toast('تم تنفيذ الإجراء', 'سُجل في Audit Log.', 'success'); },
+      suspending ? 'تعليق' : 'تفعيل', suspending);
+  }));
+  document.querySelectorAll('[data-ico]').forEach(el => { if (!el.innerHTML) el.innerHTML = AYZR.icons[el.dataset.ico] || ''; });
+}
+document.getElementById('ad-q').addEventListener('input', e => { uq = e.target.value; page = 1; renderUsers(); });
+document.getElementById('ad-status').addEventListener('change', e => { ust = e.target.value; page = 1; renderUsers(); });
+
+/* النتائج الرسمية */
+const approvedStore = AYZR.store.get('officialApproved') || {};
+function renderResults() {
+  document.getElementById('results-body').innerHTML = OV.officialResults.map(r => {
+    const ok = approvedStore[r.signalId] ?? r.approved;
+    return `<tr>
+      <td><a class="cell-strong" href="signal-details.html?id=${r.signalId}">#${r.no}</a></td>
+      <td>${AYZR.ui.esc(r.analyst)}</td>
+      <td><span class="dir-badge sm ${r.dir === 'BUY' ? 'buy' : 'sell'}">${r.dir}</span></td>
+      <td class="num">${AYZR.fmt.price(r.entry)}</td>
+      <td class="num">${AYZR.fmt.price(r.exit)}</td>
+      <td>${r.result === 'win' ? '<span class="badge badge-green">رابحة</span>' : r.result === 'loss' ? '<span class="badge badge-red">خاسرة</span>' : '<span class="badge badge-amber">جزئية</span>'} <b class="num ${r.pnlPct >= 0 ? 'text-green' : 'text-red'}">${AYZR.fmt.pct(r.pnlPct)}</b></td>
+      <td>${ok ? '<span class="badge badge-blue">معتمدة ✓</span>' : `<button class="btn btn-gold btn-sm" data-approve="${r.signalId}">اعتماد رسمي</button>`}</td>
+    </tr>`;
+  }).join('');
+  document.querySelectorAll('[data-approve]').forEach(b => b.addEventListener('click', () => {
+    AYZR.ui.confirm('اعتماد النتيجة الرسمية', 'بعد الاعتماد تُعرض النتيجة كـ"رسمية" لجميع المستخدمين، ولا يستطيع المحلل تعديلها. يُسجل الإجراء مع سجل تعديلات النتائج.', () => {
+      approvedStore[b.dataset.approve] = true;
+      AYZR.store.set('officialApproved', approvedStore);
+      addAudit('اعتماد النتيجة الرسمية للتوصية', 'signal ' + b.dataset.approve, 'result');
+      renderResults();
+      AYZR.ui.toast('تم الاعتماد الرسمي', 'النتيجة ظاهرة الآن في الإحصائيات المعتمدة.', 'success');
+    }, 'اعتماد');
+  }));
+}
+
+/* الخطط */
+function renderPlans() {
+  const countsP = { free: OV.planDistribution[0].value, basic: OV.planDistribution[1].value, silver: OV.planDistribution[2].value, pro: OV.planDistribution[3].value, premium: OV.planDistribution[4].value, vip: OV.planDistribution[5].value };
+  document.getElementById('plans-body').innerHTML = AYZR.DATA.plans.map(p => `
+    <tr>
+      <td><div class="flex items-center gap-10">${AYZR.ui.planPill(p.id)}<b>${AYZR.ui.esc(p.name)}</b></div></td>
+      <td class="num cell-strong">$${p.price}</td>
+      <td class="num">${fmtCompact(countsP[p.id] || 0)}</td>
+      <td class="num">${p.id === 'free' ? 2 : p.id === 'basic' ? 5 : p.id === 'silver' ? 10 : p.id === 'pro' ? 20 : p.id === 'premium' ? 30 : '∞'}</td>
+      <td><span class="badge badge-green">مفعّلة</span></td>
+      <td><div class="flex gap-6" style="justify-content:flex-end">
+        <button class="btn btn-dark btn-sm" data-edit-plan="${p.id}"><span class="ico" data-ico="edit"></span> تعديل</button>
+        <button class="btn btn-ghost btn-sm" data-dup-plan="${p.id}">نسخ</button>
+      </div></td>
+    </tr>`).join('');
+  document.querySelectorAll('[data-edit-plan]').forEach(b => b.addEventListener('click', () => {
+    const p = AYZR.planOf(b.dataset.editPlan);
+    const box = AYZR.ui.modal.open(`
+      ${AYZR.ui.modal.head('تعديل الخطة: ' + p.name, 'التعديل لا يحذف تاريخ الاشتراكات — تُحفظ نسخة تاريخية عند كل اشتراك')}
+      <div class="modal-body" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="field"><label class="field-label">اسم الخطة</label><input class="input" id="ep-name" value="${AYZR.ui.esc(p.name)}"></div>
+        <div class="field"><label class="field-label">السعر الشهري ($)</label><input class="input num" type="number" id="ep-price" value="${p.price}"></div>
+        <div class="field"><label class="field-label">الوصف</label><input class="input" id="ep-desc" value="${AYZR.ui.esc(p.desc)}"></div>
+        <div class="field"><label class="field-label">ترتيب العرض</label><input class="input num" type="number" value="${AYZR.DATA.plans.indexOf(p) + 1}"></div>
+      </div>
+      <div class="modal-foot"><button class="btn btn-ghost" data-close>إلغاء</button><button class="btn btn-gold" id="ep-save">حفظ</button></div>`);
+    box.querySelector('#ep-save').addEventListener('click', () => {
+      p.price = +box.querySelector('#ep-price').value;
+      p.name = box.querySelector('#ep-name').value || p.name;
+      p.desc = box.querySelector('#ep-desc').value;
+      AYZR.ui.modal.close();
+      addAudit('تعديل خطة اشتراك', 'plan ' + p.id, 'plan');
+      renderPlans();
+      AYZR.ui.toast('تم حفظ الخطة', 'الخطط مرنة بالكامل ويقرأ النظام صلاحياتها مركزياً.', 'success');
+    });
+  }));
+  document.querySelectorAll('[data-dup-plan]').forEach(b => b.addEventListener('click', () => {
+    AYZR.ui.toast('نسخ الخطة', 'فُتحت نسخة جديدة كمسودة في النسخة الحية.', 'gold');
+  }));
+}
+document.getElementById('add-plan').addEventListener('click', () => AYZR.ui.toast('إنشاء خطة جديدة', 'في النسخة الحية: نموذج إنشاء خطة كامل مع الصلاحيات (Entitlements) والحدود.', 'gold'));
+
+/* المحتوى */
+function renderContent() {
+  const newsRows = AYZR.DATA.news.slice(0, 4).map(n => `
+    <div class="card" style="padding:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="flex:1;min-width:160px" class="text-sm">${AYZR.ui.esc(n.title)}</span>
+      <span class="impact-dot ${n.impact === 'high' ? 'impact-high' : n.impact === 'medium' ? 'impact-medium' : 'impact-low'}" style="font-size:11px"><i></i>${n.impact === 'high' ? 'عالٍ' : n.impact === 'medium' ? 'متوسط' : 'منخفض'}</span>
+      <button class="icon-btn btn-icon-sm" data-content-edit><span class="ico" data-ico="edit"></span></button>
+    </div>`).join('');
+  const reportRow = `
+    <div class="card" style="padding:12px;display:flex;align-items:center;gap:10px;border-color:rgba(217,169,63,.35)">
+      <span class="ico text-gold" style="width:18px">${AYZR.icons.report}</span>
+      <span style="flex:1;min-width:160px" class="text-sm">${AYZR.ui.esc(AYZR.DATA.dailyReport.title)}</span>
+      <span class="badge badge-gold">منشور</span>
+    </div>`;
+  document.getElementById('content-list').innerHTML = reportRow + newsRows;
+  document.querySelectorAll('[data-content-edit]').forEach(b => b.addEventListener('click', () => AYZR.ui.toast('تحرير المحتوى', 'محرر الأخبار يفتح في النسخة الحية مع مستوى التأثير وتعليق المحلل.', 'gold')));
+}
+document.getElementById('publish-report').addEventListener('click', () => {
+  const box = AYZR.ui.modal.open(`
+    ${AYZR.ui.modal.head('نشر تقرير يومي جديد', 'يدعم العناوين والفقرات والصور والروابط — تُحفظ نسخة أرشيفية بعد انتهاء العرض')}
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:14px">
+      <div class="field"><label class="field-label">عنوان التقرير</label><input class="input" id="rp-title" value="التقرير اليومي لسوق الذهب — ${new Date().toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' })}"></div>
+      <div class="field"><label class="field-label">ملخص</label><input class="input" id="rp-sum" placeholder="سطرين عن الجلسة"></div>
+      <div class="field"><label class="field-label">مدة العرض (ساعات)</label><input class="input num" type="number" id="rp-hours" value="24"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-close>إلغاء</button><button class="btn btn-gold" id="rp-go">نشر</button></div>`);
+  box.querySelector('#rp-go').addEventListener('click', () => {
+    AYZR.DATA.dailyReport.title = box.querySelector('#rp-title').value;
+    AYZR.DATA.dailyReport.summary = box.querySelector('#rp-sum').value || AYZR.DATA.dailyReport.summary;
+    AYZR.DATA.dailyReport.publishedAt = Date.now();
+    AYZR.DATA.dailyReport.expiresInHours = +box.querySelector('#rp-hours').value || 24;
+    AYZR.ui.modal.close();
+    addAudit('نشر تقرير يومي جديد', 'daily-report', 'report');
+    renderContent();
+    AYZR.ui.toast('تم نشر التقرير اليومي', 'أُرسل إشعار لجميع المستخدمين.', 'success');
+  });
+});
+
+/* سجل التدقيق */
+let auditLog = AYZR.store.get('auditExtra') || [];
+function addAudit(action, target, type) {
+  auditLog = [{ id: 'al-' + Date.now(), actor: 'Super Admin', action, target, at: Date.now(), type }, ...auditLog];
+  AYZR.store.set('auditExtra', auditLog);
+  renderAudit();
+}
+function renderAudit() {
+  const ICONS = { result: 'target', user: 'users', signal: 'trend', plan: 'crown', ticket: 'ticket', report: 'file' };
+  document.getElementById('audit-list').innerHTML = [...auditLog, ...OV.audit].slice(0, 9).map(a => `
+    <div class="audit-row">
+      <span class="act-ico badge-gold"><span class="ico" style="width:16px">${AYZR.icons[ICONS[a.type] || 'shield']}</span></span>
+      <div style="flex:1;min-width:0"><div class="text-sm fw-600">${AYZR.ui.esc(a.action)}</div><div class="text-dim text-xs num mt-4">${AYZR.ui.esc(a.actor)} · ${AYZR.ui.esc(a.target)}</div></div>
+      <span class="text-dim text-xs" style="white-space:nowrap">${AYZR.fmt.ago(a.at)}</span>
+    </div>`).join('');
+}
+
+/* Experience Lab */
+document.getElementById('lab-switch').addEventListener('click', () => {
+  const plans = AYZR.DATA.plans.map(p => p.id);
+  const next = plans[(plans.indexOf(AYZR.gate.plan()) + 1) % plans.length];
+  AYZR.store.set('plan', next);
+  AYZR.ui.toast('Switch Plan — تجريبي', `تم تبديل خطتك إلى <b>${AYZR.planOf(next).name}</b> — افتح الصفحة الرئيسية وستتغير الصلاحيات والواجهات فوراً.`, 'gold');
+});
+document.getElementById('lab-simulate').addEventListener('click', () => {
+  const no = 2420 + Math.floor(Math.random() * 500);
+  const dir = Math.random() > 0.5 ? 'BUY' : 'SELL';
+  const entry = 4200 + Math.random() * 80;
+  AYZR.store.set('createdSignals', [...AYZR.store.get('createdSignals'), {
+    id: 's-' + no, no, analystId: 'a1', pair: 'XAUUSD', dir, entryType: 'market', entry,
+    sl: entry - (dir === 'BUY' ? 20 : -20), tps: [entry + (dir === 'BUY' ? 20 : -20), entry + (dir === 'BUY' ? 40 : -40)],
+    current: AYZR.live.price, status: 'active', createdAt: Date.now(), likes: 0, registered: 0, views: 0,
+    audience: ['free', 'basic', 'silver', 'pro', 'premium', 'vip'], analysis: 'توصية تجريبية مولدة من مختبر التجربة (Experience Lab) لاختبار دورة التوصية كاملة.', updates: [{ at: Date.now(), type: 'info', text: 'توصية تجريبية مولدة للعرض.' }], seed: Math.floor(Math.random() * 900) + 100,
+  }]);
+  addAudit('محاكاة توصية من مختبر التجربة', 'signal #' + no, 'signal');
+  AYZR.ui.toast('تمت محاكاة توصية #' + no, `اتجاه ${dir} — افتح صفحة التوصيات لرؤيتها.`, 'success');
+});
+document.getElementById('lab-notif').addEventListener('click', () => AYZR.ui.toast('إشعار تجريبي', 'تم إرسال إشعار فوري لمحاكاة قناة الإشعارات (Push + In-App).', 'gold'));
+document.getElementById('lab-users').addEventListener('click', () => AYZR.ui.toast('توليد مستخدمين تجريبيين', 'Seed Data موسومة بوضوح كبيانات تجريبية ولا تختلط مع الإنتاج.', 'gold'));
+document.getElementById('lab-reset').addEventListener('click', () => {
+  AYZR.ui.confirm('إعادة ضبط الوضع التجريبي', 'سيتم حذف كل التفاعلات المحلية (الإعجابات، الصفقات المعدلة، الرسائل، التذاكر) والعودة للبيانات التجريبية الأصلية. <b>محصور ببيئة التجربة فقط.</b>', () => {
+    AYZR.store.reset();
+    location.reload();
+  }, 'إعادة الضبط', true);
+});
+
+renderUsers(); renderResults(); renderPlans(); renderContent(); renderAudit();
+</script>
+</body>
+</html>
