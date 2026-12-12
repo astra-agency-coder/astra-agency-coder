@@ -452,6 +452,44 @@ def t15_entitlement_days() -> None:
            detail="; ".join(bad))
 
 
+# ── T16 every agent declares a valid type ────────────────────────────
+def t16_agent_types() -> None:
+    """Every agent file must carry a valid `type`, and the roster must agree.
+    A department head that is typed as a specialist cannot own a repo."""
+    valid = {"executive", "manager", "specialist"}
+    files = sorted((ROOT / ".agents" / "agents").glob("*.md"))
+    roster = astra.load_roster()["agents"]
+    problems: list[str] = []
+    counts: dict[str, int] = {}
+    for f in files:
+        a = astra.parse_agent(f)
+        t = a["type"]
+        counts[t] = counts.get(t, 0) + 1
+        if t not in valid:
+            problems.append(f"{f.name}: invalid type {t!r}")
+        if a["name"] in roster and roster[a["name"]].get("type") != t:
+            problems.append(f"{f.name}: roster says {roster[a['name']].get('type')!r}")
+
+    managers = {a["name"] for a in roster.values() if a.get("type") == "manager"}
+    # Every department head must be typed manager and report to the CEO.
+    for name, a in roster.items():
+        if name.startswith("astra-c") and a.get("department") not in ("Executive",):
+            if name not in managers:
+                problems.append(f"{name}: department head is not typed manager")
+
+    ceo = roster.get("astra-ceo", {})
+    if ceo.get("type") != "executive":
+        problems.append("astra-ceo is not typed executive")
+    if counts.get("manager", 0) < 10:
+        problems.append(f"only {counts.get('manager', 0)} managers typed")
+    if counts.get("specialist", 0) < 1:
+        problems.append("no specialists typed")
+
+    record("T16", "Every agent declares a valid type",
+           not problems, f"files={len(files)} counts={counts}",
+           detail="; ".join(problems[:6]))
+
+
 LIVE_TESTS = {
     "T02": t02_create_agent, "T03": t03_delegation, "T04": t04_sessions,
     "T10": t10_control_plane, "T12": t12_agent_scoped_write,
@@ -461,6 +499,7 @@ FAST_TESTS = {
     "T07": t07_report, "T08": t08_security, "T09": t09_environment,
     "T11": t11_scoped_access, "T13": t13_wallet_registry,
     "T14": t14_telegram_gate, "T15": t15_entitlement_days,
+    "T16": t16_agent_types,
 }
 
 

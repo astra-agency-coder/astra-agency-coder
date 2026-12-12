@@ -142,12 +142,21 @@ def parse_agent(path: Path) -> dict:
     return {"name": fm.get("name", path.stem), "description": fm.get("description", ""),
             "tools": tools, "model": fm.get("model", "inherit"), "body": body.strip(),
             "department": fm.get("department", "unassigned"),
+            "type": fm.get("type", "specialist"),
             "reports_to": fm.get("reports_to", "astra-ceo")}
 
 
 def hire(name: str, dept: str = "unassigned", reports_to: str = "astra-ceo",
-         tools: list[str] | None = None, description: str = "", body: str = "") -> dict:
+         tools: list[str] | None = None, description: str = "", body: str = "",
+         agent_type: str | None = None) -> dict:
     tools = tools or DEFAULT_TOOLS
+    # Default by reporting line: the CEO is the executive, anyone reporting to the
+    # CEO is a department head, everyone else is a specialist.
+    agent_type = agent_type or ("executive" if reports_to == "owner"
+                                else "manager" if reports_to == "astra-ceo"
+                                else "specialist")
+    if agent_type not in ("executive", "manager", "specialist"):
+        raise ValueError(f"unknown agent type: {agent_type}")
     AGENTS_DIR.mkdir(parents=True, exist_ok=True)
     desc = description or f"{name} — {dept} specialist at AI ASTRA AGENCY."
     prompt = body or (
@@ -159,7 +168,8 @@ def hire(name: str, dept: str = "unassigned", reports_to: str = "astra-ceo",
         "financial commitments.\n"
     )
     front = ["---", f"name: {name}", "description: >", f"  {desc}",
-             f"department: {dept}", f"reports_to: {reports_to}"]
+             f"department: {dept}", f"type: {agent_type}",
+             f"reports_to: {reports_to}"]
     front.append("tools:")
     front += [f"  - {t}" for t in tools]
     front += ["model: inherit", "---", "", prompt]
@@ -167,8 +177,8 @@ def hire(name: str, dept: str = "unassigned", reports_to: str = "astra-ceo",
 
     r = load_roster()
     r["agents"][name] = {
-        "name": name, "role": f"{dept} specialist", "department": dept,
-        "reports_to": reports_to,
+        "name": name, "role": f"{dept} {agent_type}", "department": dept,
+        "type": agent_type, "reports_to": reports_to,
         "tools": tools, "model": "inherit", "status": "active",
         "created_at": r["agents"].get(name, {}).get("created_at", now()),
         "updated_at": now(),

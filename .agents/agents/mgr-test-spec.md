@@ -3,6 +3,7 @@ name: mgr-test-spec
 description: >
   specialist for delegation test
 department: Quality
+type: specialist
 reports_to: astra-cqo
 tools:
   - terminal

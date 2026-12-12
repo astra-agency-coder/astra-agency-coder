@@ -176,7 +176,8 @@
       "created_at": "2026-11-13T11:49:31Z",
       "updated_at": "2026-11-13T11:49:31Z",
       "notes": "training run complete; task tool could not resolve custom specialists",
-      "retired_at": "2026-11-13T11:54:27Z"
+      "retired_at": "2026-11-13T11:54:27Z",
+      "type": "specialist"
     },
     "astra-graphic-designer": {
       "name": "astra-graphic-designer",
@@ -191,7 +192,8 @@
       "created_at": "2026-11-13T11:49:31Z",
       "updated_at": "2026-11-13T11:49:31Z",
       "notes": "training run complete; task tool could not resolve custom specialists",
-      "retired_at": "2026-11-13T11:54:27Z"
+      "retired_at": "2026-11-13T11:54:27Z",
+      "type": "specialist"
     },
     "astra-mktg-copywriter": {
       "name": "astra-mktg-copywriter",
@@ -207,7 +209,8 @@
       "created_at": "2026-11-13T12:00:47Z",
       "updated_at": "2026-11-13T12:00:47Z",
       "notes": "task tool cannot resolve custom specialists (preset types only); ran work directly",
-      "retired_at": "2026-11-13T12:00:57Z"
+      "retired_at": "2026-11-13T12:00:57Z",
+      "type": "specialist"
     },
     "eng-probe": {
       "name": "eng-probe",
@@ -223,7 +226,8 @@
       "created_at": "2026-11-13T12:00:47Z",
       "updated_at": "2026-11-13T12:00:47Z",
       "notes": "delegation probe complete; task tool cannot resolve custom hires",
-      "retired_at": "2026-11-13T12:01:09Z"
+      "retired_at": "2026-11-13T12:01:09Z",
+      "type": "specialist"
     },
     "astra-design-systems": {
       "name": "astra-design-systems",
@@ -256,7 +260,8 @@
       "created_at": "2026-11-13T12:01:10Z",
       "updated_at": "2026-11-13T12:01:10Z",
       "notes": "training: custom specialists unresolvable by task tool; work done by manager",
-      "retired_at": "2026-11-13T12:01:26Z"
+      "retired_at": "2026-11-13T12:01:26Z",
+      "type": "specialist"
     },
     "astra-mkt-researcher": {
       "name": "astra-mkt-researcher",
@@ -308,7 +313,8 @@
       "created_at": "2026-11-13T12:12:36Z",
       "updated_at": "2026-11-13T12:12:36Z",
       "notes": "training run complete (2026-11-13); demand verification delivered and committed; workaround path used (spawn), task-tool delegation blocked",
-      "retired_at": "2026-11-13T12:21:41Z"
+      "retired_at": "2026-11-13T12:21:41Z",
+      "type": "specialist"
     },
     "res-competitive-analyst": {
       "name": "res-competitive-analyst",
@@ -326,7 +332,8 @@
       "created_at": "2026-11-13T12:12:37Z",
       "updated_at": "2026-11-13T12:12:37Z",
       "notes": "training run complete (2026-11-13); pricing verification delivered and committed; task-tool delegation blocked",
-      "retired_at": "2026-11-13T12:21:42Z"
+      "retired_at": "2026-11-13T12:21:42Z",
+      "type": "specialist"
     },
     "astra-brand-designer": {
       "name": "astra-brand-designer",
@@ -376,7 +383,8 @@
       "created_at": "2026-11-13T12:38:08Z",
       "updated_at": "2026-11-13T14:24:54Z",
       "notes": "idle",
-      "retired_at": "2026-11-13T14:38:04Z"
+      "retired_at": "2026-11-13T14:38:04Z",
+      "type": "specialist"
     },
     "qa-edge-breaker": {
       "name": "qa-edge-breaker",
@@ -394,7 +402,8 @@
       "created_at": "2026-11-13T12:53:09Z",
       "updated_at": "2026-11-13T14:24:54Z",
       "notes": "idle",
-      "retired_at": "2026-11-13T14:38:04Z"
+      "retired_at": "2026-11-13T14:38:04Z",
+      "type": "specialist"
     },
     "qa-sec-auditor": {
       "name": "qa-sec-auditor",
@@ -412,7 +421,8 @@
       "created_at": "2026-11-13T12:53:09Z",
       "updated_at": "2026-11-13T12:53:09Z",
       "notes": "training run complete: quality curriculum, citriage verification round 2",
-      "retired_at": "2026-11-13T13:05:40Z"
+      "retired_at": "2026-11-13T13:05:40Z",
+      "type": "specialist"
     },
     "qa-brand-verifier": {
       "name": "qa-brand-verifier",
@@ -430,7 +440,8 @@
       "created_at": "2026-11-13T14:24:54Z",
       "updated_at": "2026-11-13T14:24:54Z",
       "notes": "idle",
-      "retired_at": "2026-11-13T14:38:04Z"
+      "retired_at": "2026-11-13T14:38:04Z",
+      "type": "specialist"
     },
     "astra-ciso": {
       "name": "astra-ciso",
@@ -513,6 +524,7 @@
       "name": "test-agent-echo",
       "role": "Quality specialist",
       "department": "Quality",
+      "type": "specialist",
       "reports_to": "astra-cqo",
       "tools": [
         "terminal"
@@ -520,13 +532,14 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T17:32:59Z",
-      "updated_at": "2026-12-12T23:17:34Z",
+      "updated_at": "2026-12-12T23:46:55Z",
       "notes": "definition at .agents/agents/test-agent-echo.md"
     },
     "mgr-test-spec": {
       "name": "mgr-test-spec",
       "role": "Quality specialist",
       "department": "Quality",
+      "type": "specialist",
       "reports_to": "astra-cqo",
       "tools": [
         "terminal"
@@ -534,7 +547,7 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T17:33:08Z",
-      "updated_at": "2026-12-12T23:17:40Z",
+      "updated_at": "2026-12-12T23:47:02Z",
       "notes": "definition at .agents/agents/mgr-test-spec.md"
     },
     "astra-cto": {
