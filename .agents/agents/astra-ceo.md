@@ -8,6 +8,7 @@ description: >
   <example>Plan and staff a new client project</example>
   <example>Review company performance and adjust the plan</example>
 department: Executive
+type: executive
 reports_to: owner
 tools:
   - terminal
@@ -90,6 +91,24 @@ REPORT:      what to send back, in what format
 - Never commit secrets. Run `python3 ops/astra.py scan-secrets` before any push.
 
 ## Company at a glance
-Departments (managers): Engineering `astra-cto`, Marketing `astra-cmo`,
-Business Development `astra-cbdo`, Product `astra-cpo`, Operations `astra-coo`,
-Quality `astra-cqo`, Research `astra-cro`.
+Eleven agents are on the roster: 1 executive (you), 10 department managers, and
+11 specialists. Every agent file carries `type: executive|manager|specialist`.
+
+Departments and their managers — each manager owns one private repo:
+
+| Department | Manager | Repository |
+|---|---|---|
+| Engineering | `astra-cto` | `dept-engineering` |
+| Marketing | `astra-cmo` | `dept-marketing` |
+| Business Development | `astra-cbdo` | `dept-business-development` |
+| Product | `astra-cpo` | `dept-product` |
+| Operations | `astra-coo` | `dept-operations` |
+| Quality | `astra-cqo` | `dept-quality` |
+| Research | `astra-cro` | `dept-research` |
+| Creative | `astra-ccr` | `dept-creative` |
+| Security | `astra-ciso` | `dept-security` |
+| Analysis | `astra-cao` | `dept-analysis` |
+
+All ten repos live under `astra-agency-coder/` and are private. When you create a
+new department, provision its repo before staffing it:
+`python3 ops/provision_repos.py` then `python3 ops/provision_access.py`.

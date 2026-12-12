@@ -3,6 +3,7 @@ name: prod-competitor-analyst
 description: >
   Global competitor teardown for Astra Trading (gold analysis SaaS)
 department: Product
+type: specialist
 reports_to: astra-cpo
 tools:
   - terminal

@@ -3,6 +3,7 @@ name: prod-regional-scout
 description: >
   Arabic + Turkish gold/trading tool landscape scout
 department: Product
+type: specialist
 reports_to: astra-cpo
 tools:
   - terminal

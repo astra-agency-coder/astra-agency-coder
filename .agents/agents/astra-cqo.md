@@ -6,6 +6,7 @@ description: >
   <example>Create a specialist for a Quality task</example>
   <example>Report Quality status to the CEO</example>
 department: Quality
+type: manager
 reports_to: astra-ceo
 tools:
   - terminal

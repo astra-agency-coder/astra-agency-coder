@@ -3,6 +3,7 @@ name: astra-design-critic
 description: >
   astra-design-critic — Creative specialist at AI ASTRA AGENCY.
 department: Creative
+type: specialist
 reports_to: astra-ccr
 tools:
   - terminal

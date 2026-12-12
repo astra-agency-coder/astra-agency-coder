@@ -17,8 +17,9 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T10:36:47Z",
-      "updated_at": "2026-11-13T10:37:21Z",
-      "notes": "definition at .agents/agents/astra-cbdo.md"
+      "updated_at": "2026-12-13T00:00:00Z",
+      "notes": "definition at .agents/agents/astra-cbdo.md",
+      "type": "manager"
     },
     "astra-ceo": {
       "name": "astra-ceo",
@@ -37,8 +38,9 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T10:36:47Z",
-      "updated_at": "2026-11-13T10:37:21Z",
-      "notes": "definition at .agents/agents/astra-ceo.md"
+      "updated_at": "2026-12-13T00:00:00Z",
+      "notes": "definition at .agents/agents/astra-ceo.md",
+      "type": "executive"
     },
     "astra-cmo": {
       "name": "astra-cmo",
@@ -56,8 +58,9 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T10:36:47Z",
-      "updated_at": "2026-11-13T10:37:21Z",
-      "notes": "definition at .agents/agents/astra-cmo.md"
+      "updated_at": "2026-12-13T00:00:00Z",
+      "notes": "definition at .agents/agents/astra-cmo.md",
+      "type": "manager"
     },
     "astra-coo": {
       "name": "astra-coo",
@@ -75,8 +78,9 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T10:36:47Z",
-      "updated_at": "2026-11-13T10:37:21Z",
-      "notes": "definition at .agents/agents/astra-coo.md"
+      "updated_at": "2026-12-13T00:00:00Z",
+      "notes": "definition at .agents/agents/astra-coo.md",
+      "type": "manager"
     },
     "astra-cpo": {
       "name": "astra-cpo",
@@ -94,8 +98,9 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T10:36:47Z",
-      "updated_at": "2026-11-13T10:37:21Z",
-      "notes": "definition at .agents/agents/astra-cpo.md"
+      "updated_at": "2026-12-13T00:00:00Z",
+      "notes": "definition at .agents/agents/astra-cpo.md",
+      "type": "manager"
     },
     "astra-cqo": {
       "name": "astra-cqo",
@@ -113,8 +118,9 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T10:36:47Z",
-      "updated_at": "2026-11-13T10:37:21Z",
-      "notes": "definition at .agents/agents/astra-cqo.md"
+      "updated_at": "2026-12-13T00:00:00Z",
+      "notes": "definition at .agents/agents/astra-cqo.md",
+      "type": "manager"
     },
     "astra-cro": {
       "name": "astra-cro",
@@ -132,12 +138,13 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T10:36:47Z",
-      "updated_at": "2026-11-13T10:37:21Z",
-      "notes": "definition at .agents/agents/astra-cro.md"
+      "updated_at": "2026-12-13T00:00:00Z",
+      "notes": "definition at .agents/agents/astra-cro.md",
+      "type": "manager"
     },
     "astra-ccr": {
       "name": "astra-ccr",
-      "role": "Creative specialist",
+      "role": "Chief Creative Officer",
       "department": "Creative",
       "reports_to": "astra-ceo",
       "tools": [
@@ -152,8 +159,9 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T11:48:24Z",
-      "updated_at": "2026-11-13T11:48:24Z",
-      "notes": "definition at .agents/agents/astra-ccr.md"
+      "updated_at": "2026-12-13T00:00:00Z",
+      "notes": "definition at .agents/agents/astra-ccr.md",
+      "type": "manager"
     },
     "astra-video-editor": {
       "name": "astra-video-editor",
@@ -230,7 +238,8 @@
       "status": "active",
       "created_at": "2026-11-13T12:00:48Z",
       "updated_at": "2026-11-13T12:00:48Z",
-      "notes": "definition at .agents/agents/astra-design-systems.md"
+      "notes": "definition at .agents/agents/astra-design-systems.md",
+      "type": "specialist"
     },
     "astra-bd-scout": {
       "name": "astra-bd-scout",
@@ -264,7 +273,8 @@
       "status": "active",
       "created_at": "2026-11-13T12:01:23Z",
       "updated_at": "2026-11-13T12:02:58Z",
-      "notes": "definition at .agents/agents/astra-mkt-researcher.md"
+      "notes": "definition at .agents/agents/astra-mkt-researcher.md",
+      "type": "specialist"
     },
     "citriage-dev": {
       "name": "citriage-dev",
@@ -279,7 +289,8 @@
       "status": "active",
       "created_at": "2026-11-13T12:01:40Z",
       "updated_at": "2026-11-13T12:01:40Z",
-      "notes": "definition at .agents/agents/citriage-dev.md"
+      "notes": "definition at .agents/agents/citriage-dev.md",
+      "type": "specialist"
     },
     "res-demand-analyst": {
       "name": "res-demand-analyst",
@@ -330,7 +341,8 @@
       "status": "active",
       "created_at": "2026-11-13T12:14:15Z",
       "updated_at": "2026-11-13T12:14:15Z",
-      "notes": "definition at .agents/agents/astra-brand-designer.md"
+      "notes": "definition at .agents/agents/astra-brand-designer.md",
+      "type": "specialist"
     },
     "astra-design-critic": {
       "name": "astra-design-critic",
@@ -345,7 +357,8 @@
       "status": "active",
       "created_at": "2026-11-13T12:14:15Z",
       "updated_at": "2026-11-13T12:14:15Z",
-      "notes": "definition at .agents/agents/astra-design-critic.md"
+      "notes": "definition at .agents/agents/astra-design-critic.md",
+      "type": "specialist"
     },
     "qa-repro-auditor": {
       "name": "qa-repro-auditor",
@@ -421,7 +434,7 @@
     },
     "astra-ciso": {
       "name": "astra-ciso",
-      "role": "Security specialist",
+      "role": "Chief Information Security Officer",
       "department": "Security",
       "reports_to": "astra-ceo",
       "tools": [
@@ -436,12 +449,13 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T17:00:33Z",
-      "updated_at": "2026-11-13T17:00:33Z",
-      "notes": "definition at .agents/agents/astra-ciso.md"
+      "updated_at": "2026-12-13T00:00:00Z",
+      "notes": "definition at .agents/agents/astra-ciso.md",
+      "type": "manager"
     },
     "astra-cao": {
       "name": "astra-cao",
-      "role": "Analysis specialist",
+      "role": "Chief Analysis Officer",
       "department": "Analysis",
       "reports_to": "astra-ceo",
       "tools": [
@@ -455,8 +469,9 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T17:00:33Z",
-      "updated_at": "2026-11-13T17:00:33Z",
-      "notes": "definition at .agents/agents/astra-cao.md"
+      "updated_at": "2026-12-13T00:00:00Z",
+      "notes": "definition at .agents/agents/astra-cao.md",
+      "type": "manager"
     },
     "prod-competitor-analyst": {
       "name": "prod-competitor-analyst",
@@ -473,7 +488,8 @@
       "status": "active",
       "created_at": "2026-11-13T17:02:09Z",
       "updated_at": "2026-11-13T17:02:09Z",
-      "notes": "definition at .agents/agents/prod-competitor-analyst.md"
+      "notes": "definition at .agents/agents/prod-competitor-analyst.md",
+      "type": "specialist"
     },
     "prod-regional-scout": {
       "name": "prod-regional-scout",
@@ -490,7 +506,8 @@
       "status": "active",
       "created_at": "2026-11-13T17:02:09Z",
       "updated_at": "2026-11-13T17:02:09Z",
-      "notes": "definition at .agents/agents/prod-regional-scout.md"
+      "notes": "definition at .agents/agents/prod-regional-scout.md",
+      "type": "specialist"
     },
     "test-agent-echo": {
       "name": "test-agent-echo",
@@ -503,7 +520,7 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T17:32:59Z",
-      "updated_at": "2026-11-13T17:32:59Z",
+      "updated_at": "2026-12-12T23:17:34Z",
       "notes": "definition at .agents/agents/test-agent-echo.md"
     },
     "mgr-test-spec": {
@@ -517,12 +534,12 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T17:33:08Z",
-      "updated_at": "2026-11-13T17:33:08Z",
+      "updated_at": "2026-12-12T23:17:40Z",
       "notes": "definition at .agents/agents/mgr-test-spec.md"
     },
     "astra-cto": {
       "name": "astra-cto",
-      "role": "astra-cto",
+      "role": "Chief Technology Officer",
       "department": "Engineering",
       "reports_to": "astra-ceo",
       "tools": [
@@ -536,8 +553,9 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T20:21:02Z",
-      "updated_at": "2026-11-13T20:21:02Z",
-      "notes": "recovered by heal"
+      "updated_at": "2026-12-13T00:00:00Z",
+      "notes": "recovered by heal",
+      "type": "manager"
     },
     "eng-chart-deck": {
       "name": "eng-chart-deck",
@@ -555,7 +573,8 @@
       "status": "active",
       "created_at": "2026-11-14T07:07:04Z",
       "updated_at": "2026-11-14T07:07:04Z",
-      "notes": "definition at .agents/agents/eng-chart-deck.md"
+      "notes": "definition at .agents/agents/eng-chart-deck.md",
+      "type": "specialist"
     },
     "eng-data-api": {
       "name": "eng-data-api",
@@ -573,7 +592,8 @@
       "status": "active",
       "created_at": "2026-11-14T07:07:04Z",
       "updated_at": "2026-11-14T07:07:04Z",
-      "notes": "definition at .agents/agents/eng-data-api.md"
+      "notes": "definition at .agents/agents/eng-data-api.md",
+      "type": "specialist"
     }
   }
 }

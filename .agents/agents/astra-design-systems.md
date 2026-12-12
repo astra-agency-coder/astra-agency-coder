@@ -3,6 +3,7 @@ name: astra-design-systems
 description: >
   astra-design-systems — Creative specialist at AI ASTRA AGENCY.
 department: Creative
+type: specialist
 reports_to: astra-ccr
 tools:
   - terminal

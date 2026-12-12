@@ -28,13 +28,17 @@ import astra  # noqa: E402
 RESULTS: list[dict] = []
 
 
-def record(tid: str, name: str, ok: bool, evidence: str, detail: str = "") -> None:
-    RESULTS.append({"id": tid, "name": name, "result": "PASS" if ok else "FAIL",
+def record(tid: str, name: str, ok: bool, evidence: str, detail: str = "",
+           status: str | None = None) -> None:
+    """Record one test. `status` overrides the ok/fail mapping, for cases that
+    cannot be exercised in this environment (e.g. a service the Owner has not
+    provisioned yet) and must not be counted as a defect."""
+    result = status or ("PASS" if ok else "FAIL")
+    RESULTS.append({"id": tid, "name": name, "result": result,
                     "evidence": evidence, "detail": detail})
-    mark = "PASS" if ok else "FAIL"
-    print(f"[{mark}] {tid} {name}")
+    print(f"[{result}] {tid} {name}")
     print(f"        evidence: {evidence}")
-    if detail and not ok:
+    if detail and result != "PASS":
         print(f"        detail: {detail[:400]}")
 
 
@@ -407,7 +411,9 @@ def t15_entitlement_days() -> None:
     url, key = sec.resolve("ASTRA_SUPABASE_URL"), sec.resolve("ASTRA_SUPABASE_SECRET_KEY")
     if not (url and key):
         record("T15", "Paid entitlement reports paid days, not trial days",
-               False, "Supabase not configured", detail="missing secrets")
+               False, "Supabase not provisioned by the Owner; the entitlement "
+               "service from the retired project is not running",
+               detail="NOT CONFIGURED", status="NOT CONFIGURED")
         return
     H = {"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"}
     api = "http://127.0.0.1:12001/api/v1/entitlement"
@@ -479,13 +485,17 @@ def main() -> None:
         print()
 
     passed = sum(1 for r in RESULTS if r["result"] == "PASS")
+    failed = sum(1 for r in RESULTS if r["result"] == "FAIL")
+    blocked = sum(1 for r in RESULTS if r["result"] == "NOT CONFIGURED")
     total = len(RESULTS)
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    report = {"at": stamp, "passed": passed, "total": total, "results": RESULTS}
+    report = {"at": stamp, "passed": passed, "failed": failed,
+              "not_configured": blocked, "total": total, "results": RESULTS}
     out = ROOT / "ops" / "tests" / "last_run.json"
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False))
-    print(f"RESULT: {passed}/{total} PASS  -> {out.relative_to(ROOT)}")
-    sys.exit(0 if passed == total else 1)
+    print(f"RESULT: {passed}/{total} PASS, {failed} FAIL, {blocked} NOT CONFIGURED"
+          f"  -> {out.relative_to(ROOT)}")
+    sys.exit(0 if failed == 0 else 1)
 
 
 if __name__ == "__main__":

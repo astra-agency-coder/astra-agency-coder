@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-14T11:37:31Z",
+  "generated_at": "2026-12-12T23:09:25Z",
   "model": "one write-enabled deploy key per manager, bound to one repo",
   "note": "Private keys live in ~/.astra/keys (0600) and the secret store only. They are never committed.",
   "managers": [

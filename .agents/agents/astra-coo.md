@@ -6,6 +6,7 @@ description: >
   <example>Create a specialist for a Operations task</example>
   <example>Report Operations status to the CEO</example>
 department: Operations
+type: manager
 reports_to: astra-ceo
 tools:
   - terminal

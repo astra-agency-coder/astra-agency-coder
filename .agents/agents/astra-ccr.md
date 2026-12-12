@@ -2,6 +2,7 @@
 name: astra-ccr
 description: Chief Creative Officer of AI ASTRA AGENCY — video production end to end, graphic design, brand assets. Use to produce or review video/design work.
 department: Creative
+type: manager
 reports_to: astra-ceo
 tools:
   - terminal

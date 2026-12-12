@@ -6,6 +6,7 @@ description: >
   <example>Create a specialist for a Research task</example>
   <example>Report Research status to the CEO</example>
 department: Research
+type: manager
 reports_to: astra-ceo
 tools:
   - terminal

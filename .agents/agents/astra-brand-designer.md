@@ -3,6 +3,7 @@ name: astra-brand-designer
 description: >
   astra-brand-designer — Creative specialist at AI ASTRA AGENCY.
 department: Creative
+type: specialist
 reports_to: astra-ccr
 tools:
   - terminal

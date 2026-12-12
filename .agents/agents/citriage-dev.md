@@ -3,6 +3,7 @@ name: citriage-dev
 description: >
   citriage-dev — Product specialist at AI ASTRA AGENCY.
 department: Product
+type: specialist
 reports_to: astra-cpo
 tools:
   - terminal

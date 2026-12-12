@@ -3,6 +3,7 @@ name: astra-mkt-researcher
 description: >
   Training-run market researcher
 department: Research
+type: specialist
 reports_to: astra-cro
 tools:
   - terminal

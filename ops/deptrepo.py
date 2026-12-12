@@ -48,9 +48,27 @@ def _run(args: list[str], cwd: Path | None, env: dict) -> tuple[int, str]:
     return p.returncode, (p.stdout + p.stderr).strip()
 
 
+def _owner_from_access_map(slug: str) -> str | None:
+    p = ROOT / "company" / "departments" / "access.json"
+    if not p.exists():
+        return None
+    try:
+        data = json.loads(p.read_text())
+    except (ValueError, OSError):
+        return None
+    for m in data.get("managers", []):
+        repo = m.get("repo") or ""
+        if repo.endswith("/" + slug) and "/" in repo:
+            return repo.split("/", 1)[0]
+    return None
+
+
 def remote(manager: str) -> str:
-    owner = github.whoami()["login"]
-    return f"git@github.com:{owner}/{slug_for(manager)}.git"
+    slug = slug_for(manager)
+    # git auth is SSH deploy-key based; the GitHub API is only a fallback for
+    # resolving the owner so clone/save work without a company-wide token.
+    owner = _owner_from_access_map(slug) or github.whoami()["login"]
+    return f"git@github.com:{owner}/{slug}.git"
 
 
 def cmd_clone(manager: str) -> None:
@@ -80,12 +98,17 @@ def cmd_save(manager: str, message: str) -> None:
     priv, _ = key_paths(manager)
     env = ssh_env(priv)
     d = workdir(manager)
+    if not d.exists():
+        sys.exit(f"{d} is not cloned yet; run: deptrepo.py clone {manager}")
     _run(["git", "add", "-A"], d, env)
     rc, out = _run(["git", "commit", "-m", message], d, env)
-    if "nothing to commit" in out:
-        print("nothing to commit")
-        return
+    if rc != 0 and "nothing to commit" not in out:
+        sys.exit(f"commit failed: {out}")
+
+    # Push even when the commit was empty: earlier commits may still be local.
     rc, out = _run(["git", "push", "origin", "HEAD"], d, env)
+    if rc != 0:
+        sys.exit(f"push failed: {out}")
     print(out.splitlines()[-1] if out else "pushed")
 
 

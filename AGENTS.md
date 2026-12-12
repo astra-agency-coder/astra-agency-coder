@@ -19,7 +19,9 @@ runtime is ephemeral (idle-recycled); this repo is not. Commit often.
 - Delegation works two ways: the **`task` tool** (synchronous, nested) and
   **child conversations** (`python3 ops/astra.py spawn`).
 - File-based agents live in `.agents/agents/*.md` (YAML frontmatter: `name`,
-  `description`, `department`, `reports_to`, `tools`, `model`).
+  `description`, `department`, `type`, `reports_to`, `tools`, `model`).
+  `type` is one of `executive` (the CEO), `manager` (department head, owns a
+  private repo) or `specialist` (created on demand by a manager).
 - REST API auth: `X-Session-API-Key` from `SESSION_API_KEY` / `RUNTIME_URL`
   in `/proc/1/environ`. `ops/astra.py` handles this.
 - The SDK is **not** installed locally and cannot be pip-installed (permission
@@ -32,11 +34,15 @@ runtime is ephemeral (idle-recycled); this repo is not. Commit often.
   and `up.sh` when it is ready.
   All earlier projects (company site, trading deck, AYZR v2 demo, upwork profile)
   were removed at the Owner's request; see git tag `pre-clean-20261212T222134Z`.
-- Department repos: one **private** GitHub repo per department
-  (`dept-engineering`, `dept-security`, …), each reachable only by its own
-  manager's deploy key. Map: `company/departments/{repos,access}.json`.
+- Department repos: one **private** GitHub repo per department — **10 repos for
+  10 managers**, each reachable only by its own manager's deploy key.
+  Map: `company/departments/{repos,access}.json`.
   Tools: `ops/provision_repos.py`, `ops/provision_access.py`, `ops/deptrepo.py`.
-  Isolation is verified: cross-department `git ls-remote` is rejected.
+  Isolation is verified (2026-12-12): all 10 managers could read their own repo
+  and were denied every other manager's repo, 10/10 pairs.
+  Write path verified end to end on `dept-security` and `dept-creative`:
+  `deptrepo.py clone` → edit → `deptrepo.py save` → commit visible on GitHub.
+  Requires `ssh` on PATH and `GITHUB_TOKEN_WRITE` set to the Owner PAT.
 
 ## Commands you will use
 ```bash

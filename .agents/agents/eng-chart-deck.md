@@ -3,6 +3,7 @@ name: eng-chart-deck
 description: >
   Senior front-end engineer: hand-written canvas charting engine, zoom/pan/crosshair, RTL, HiDPI
 department: Engineering
+type: specialist
 reports_to: astra-cto
 tools:
   - terminal

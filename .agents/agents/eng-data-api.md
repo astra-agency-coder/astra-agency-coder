@@ -3,6 +3,7 @@ name: eng-data-api
 description: >
   Backend engineer: FastAPI endpoints, indicator math, data-source resilience and health
 department: Engineering
+type: specialist
 reports_to: astra-cto
 tools:
   - terminal

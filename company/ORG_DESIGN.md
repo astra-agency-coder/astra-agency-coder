@@ -9,14 +9,22 @@ real need.
                              |
                        CEO  (astra-ceo)
                              |
-   +------------+------------+------------+------------+------------+
-   |            |            |            |            |            |
-Engineering  Marketing   Business     Product    Operations   Quality   Research
- (CTO)       (CMO)      Development  (CPO)       (COO)       (CQO)    (CRO)
-                        (CBDO)
+  +--------+--------+--------+--------+--------+--------+--------+--------+--------+--------+
+  |        |        |        |        |        |        |        |        |        |        |
+Eng.   Marketing  BizDev  Product  Operations Quality  Research Creative Security Analysis
+(CTO)    (CMO)    (CBDO)   (CPO)     (COO)     (CQO)    (CRO)    (CCR)    (CISO)   (CAO)
 ```
 
-## Why these seven
+## Agent types
+Every agent file carries a `type` field that fixes its place in the hierarchy.
+
+| `type` | Who | Count | Owns |
+|---|---|---|---|
+| `executive` | `astra-ceo` | 1 | Company strategy, staffing, the Owner relationship |
+| `manager` | One chief per department | 10 | Its department, its specialists, **its own private repo** |
+| `specialist` | Created on demand | varies | One task, scoped to the brief it receives |
+
+## Why these ten
 | Department | Rationale |
 |---|---|
 | Engineering | Every digital deliverable needs build, review and release discipline. |
@@ -25,7 +33,33 @@ Engineering  Marketing   Business     Product    Operations   Quality   Research
 | Product | Converts market needs into scoped, sellable products and services. |
 | Operations | Runs the internal machinery: scheduling, records, cost, reporting. |
 | Quality | Independent verification before anything reaches a customer. |
-| Research & Analysis | Feeds the other six with market, technical and competitive data. |
+| Research | Market, technical and competitive intelligence. |
+| Creative | Video, graphic design, brand assets, thumbnails. |
+| Security | Offensive and defensive testing of our own products and infrastructure. |
+| Analysis | The gold-market analysis engine, its accuracy and its published setups. |
+
+## Department repositories
+Each manager owns exactly one **private** GitHub repository and reaches it with
+its own SSH deploy key. GitHub binds a deploy key to a single repo, so a manager
+cannot read or push any other department's repo — isolation is enforced by
+GitHub, not by convention.
+
+| Department | Manager | Repository |
+|---|---|---|
+| Engineering | `astra-cto` | `astra-agency-coder/dept-engineering` |
+| Marketing | `astra-cmo` | `astra-agency-coder/dept-marketing` |
+| Business Development | `astra-cbdo` | `astra-agency-coder/dept-business-development` |
+| Product | `astra-cpo` | `astra-agency-coder/dept-product` |
+| Operations | `astra-coo` | `astra-agency-coder/dept-operations` |
+| Quality | `astra-cqo` | `astra-agency-coder/dept-quality` |
+| Research | `astra-cro` | `astra-agency-coder/dept-research` |
+| Creative | `astra-ccr` | `astra-agency-coder/dept-creative` |
+| Security | `astra-ciso` | `astra-agency-coder/dept-security` |
+| Analysis | `astra-cao` | `astra-agency-coder/dept-analysis` |
+
+Each repo carries `CHARTER.md`, `README.md`, `knowledge/` and `work/`. A manager
+works through `ops/deptrepo.py {clone,pull,save,ls} <manager>`; the private key
+stays in `~/.astra/keys/` and is never committed.
 
 ## Reporting chain
 - Department managers report to the CEO.
