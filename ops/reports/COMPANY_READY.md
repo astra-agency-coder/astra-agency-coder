@@ -1,6 +1,6 @@
 # AI ASTRA AGENCY — COMPANY READY
 
-_Foundation report generated 2026-12-12T23:31:10Z_
+_Foundation report generated 2026-12-12T23:51:52Z_
 
 ## 1. Foundation summary
 The company is founded and its machinery is built and tested. It has an identity, a CEO with real authority, ten departments with managers, a working agent-creation and delegation system, durable memory, self-healing, reporting, and prepared integrations. It has **not** started any commercial activity — by design, it awaits the Owner's first operational task.
@@ -56,7 +56,7 @@ Ten departments, ten managers, ten private repositories — one each. GitHub bin
 | Gmail | NOT CONFIGURED |
 | Wallet (USDT/TRC20) | CONNECTED — receive-only |
 
-## 9. Test results — 13/14 PASS, 1 NOT CONFIGURED
+## 9. Test results — 21/22 PASS, 1 NOT CONFIGURED
 | ID | Test | Result |
 |---|---|---|
 | T01 | CEO definition complete | PASS |
@@ -73,6 +73,14 @@ Ten departments, ten managers, ten private repositories — one each. GitHub bin
 | T13 | All receive-only wallets validate on their networks | PASS |
 | T14 | Telegram accepts only the Owner; never sends secrets | PASS |
 | T15 | Paid entitlement reports paid days, not trial days | NOT CONFIGURED |
+| T16 | Every agent declares a valid type | PASS |
+| T02 | Create a new agent | PASS |
+| T02b | Run the new agent and receive its result | PASS |
+| T03 | Manager creates and delegates to a specialist | PASS |
+| T03b | Specialist agent was actually created by the manager | PASS |
+| T04 | Session continuity across a follow-up in the same conversation | PASS |
+| T10 | Control plane spawns and collects a real result | PASS |
+| T12 | A real manager agent writes only to its scoped repo | PASS |
 
 ## 10. PASS
 - **Company identity** — implemented: company/IDENTITY.md; tested: reviewed; result: defined with hard constraints.
