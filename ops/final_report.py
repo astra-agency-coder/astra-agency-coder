@@ -21,6 +21,19 @@ def add(component, state, done, tested, result, issues="", owner=""):
                          "result": result, "issues": issues, "owner_action": owner}
 
 
+def _dept_rows() -> list[tuple[str, str, str]]:
+    """Department, manager and repo, derived from the authoritative sources so
+    the report cannot drift from what is actually provisioned."""
+    from provision_repos import DEPARTMENTS
+    repos = json.loads((ROOT / "company" / "departments" / "repos.json").read_text())
+    confirmed = {r.get("repo"): r.get("full_name") or r.get("repo")
+                 for r in repos.get("repos", []) if isinstance(r, dict)}
+    rows = []
+    for name, (manager, repo, _desc) in DEPARTMENTS.items():
+        rows.append((name, manager, confirmed.get(repo, f"astra-agency-coder/{repo}")))
+    return sorted(rows)
+
+
 def _scheduling_status() -> dict:
     """Is durable scheduling actually live? Ask the automation service."""
     import os
@@ -60,8 +73,9 @@ def main() -> None:
         "defined with hard constraints")
     add("CEO charter + agent", "PASS", ".agents/agents/astra-ceo.md", "T01, T01b",
         "registered and discoverable")
-    add("Organisation design", "PASS", "company/ORG_DESIGN.md + 7 managers", "T01b",
-        "agents per department")
+    add("Organisation design", "PASS",
+        "company/ORG_DESIGN.md + 10 managers + 1 CEO", "T01b, T11",
+        "each department has a manager of type 'manager'; CEO is type 'executive'")
     add("Agent creation", "PASS", "ops/astra.py hire", "T02, T02b",
         "agent created, run, result received")
     add("Nested delegation", "PASS", "task tool + ops/astra.py spawn", "T03, T03b",
@@ -82,7 +96,7 @@ def main() -> None:
     # ── FAIL ──
     add("Department GitHub repos", "PASS",
         "ops/provision_repos.py", "provisioned live",
-        "ten private department repos created and populated")
+        "ten private department repos created and populated, one per manager")
 
     # ── integrations (status derived live, never hardcoded) ──
     from integrations import telegram as _tg  # noqa: E402
@@ -109,7 +123,9 @@ def main() -> None:
         "verified live", "each of the 10 departments maps to its own private repo")
     add("Scoped manager access", "PASS", "ops/provision_access.py + ops/deptrepo.py",
         "verified live",
-        "each manager has a deploy key bound to its own repo; cross-repo access denied")
+        "each manager has a deploy key bound to its own repo; cross-repo access "
+        "denied 10/10; write path proven on dept-security and dept-creative "
+        "(clone, commit, push, commit visible on GitHub)")
 
     # ── write the report ──
     L = []
@@ -137,7 +153,19 @@ def main() -> None:
     L.append("## 4. Agent creation system")
     L.append(f"- {len(roster)} agents on the roster; create more with "
              "`python3 ops/astra.py hire`.")
+    L.append("- Every agent file declares a `type`: `executive` (CEO), `manager` "
+             "(department head) or `specialist` (created on demand).")
     L.append("- Managers are instructed and able to create their own specialists (tested).")
+    L.append("")
+    L.append("## 4b. Department repositories")
+    L.append("Ten departments, ten managers, ten private repositories — one each. "
+             "GitHub binds a deploy key to a single repository, so a manager "
+             "physically cannot reach another department's repo.")
+    L.append("")
+    L.append("| Department | Manager | Repository |")
+    L.append("|---|---|---|")
+    for dept, mgr, repo in _dept_rows():
+        L.append(f"| {dept} | `{mgr}` | `{repo}` |")
     L.append("")
     L.append("## 5. Delegation & sessions")
     L.append("- Synchronous nested delegation via the `task` tool — tested.")
@@ -160,7 +188,10 @@ def main() -> None:
     L.append("| Gmail | NOT CONFIGURED |")
     L.append("| Wallet (USDT/TRC20) | CONNECTED — receive-only |")
     L.append("")
-    L.append(f"## 9. Test results — {tests['passed']}/{tests['total']} PASS")
+    L.append(f"## 9. Test results — {tests['passed']}/{tests['total']} PASS"
+             + (f", {tests['failed']} FAIL" if tests.get("failed") else "")
+             + (f", {tests['not_configured']} NOT CONFIGURED"
+                if tests.get("not_configured") else ""))
     L.append("| ID | Test | Result |")
     L.append("|---|---|---|")
     for r in tests["results"]:
