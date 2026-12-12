@@ -362,7 +362,7 @@
       "status": "retired",
       "created_at": "2026-11-13T12:38:08Z",
       "updated_at": "2026-11-13T14:24:54Z",
-      "notes": "astra-launch QA round-2 complete; idle",
+      "notes": "idle",
       "retired_at": "2026-11-13T14:38:04Z"
     },
     "qa-edge-breaker": {
@@ -380,7 +380,7 @@
       "status": "retired",
       "created_at": "2026-11-13T12:53:09Z",
       "updated_at": "2026-11-13T14:24:54Z",
-      "notes": "astra-launch QA round-2 complete; idle",
+      "notes": "idle",
       "retired_at": "2026-11-13T14:38:04Z"
     },
     "qa-sec-auditor": {
@@ -416,7 +416,7 @@
       "status": "retired",
       "created_at": "2026-11-13T14:24:54Z",
       "updated_at": "2026-11-13T14:24:54Z",
-      "notes": "astra-launch QA round-2 complete; idle",
+      "notes": "idle",
       "retired_at": "2026-11-13T14:38:04Z"
     },
     "astra-ciso": {

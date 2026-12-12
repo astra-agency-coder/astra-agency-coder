@@ -1,0 +1,267 @@
+// AYZR — Prisma schema (mirrors 04_Database_And_VPS_Infrastructure/01_schema.sql)
+// PostgreSQL 16 + pgcrypto. One addition (economic_events) implements the
+// approved "High-Impact News Pulse" feature (CPI / NFP / FOMC countdowns).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ANALYST
+  SUPPORT_AGENT
+  USER
+}
+
+enum SubscriptionTier {
+  FREE
+  PRO
+  VIP_GOLD
+}
+
+enum SignalDirection {
+  BUY
+  SELL
+}
+
+enum SignalStatus {
+  ACTIVE
+  TP1_HIT
+  TP2_HIT
+  TP3_HIT
+  BREAK_EVEN_SECURED
+  BE_HIT
+  SL_HIT
+  CLOSED_MANUAL
+}
+
+model User {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fullName       String           @map("full_name") @db.VarChar(120)
+  email          String           @unique @db.VarChar(180)
+  passwordHash   String?          @map("password_hash")
+  googleId       String?          @unique @map("google_id") @db.VarChar(180)
+  role           UserRole         @default(USER)
+  tier           SubscriptionTier @default(FREE)
+  tierExpiresAt  DateTime?        @map("tier_expires_at") @db.Timestamptz(6)
+  preferredLang  String           @default("ar") @map("preferred_lang") @db.VarChar(5)
+  themeMode      String           @default("dark") @map("theme_mode") @db.VarChar(10)
+  fcmToken       String?          @map("fcm_token")
+  isBanned       Boolean          @default(false) @map("is_banned")
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  notificationPreference NotificationPreference?
+  signals            Signal[]          @relation("SignalAnalyst")
+  signalUpdates      SignalUpdate[]
+  analystBroadcasts  AnalystBroadcast[]
+  signalLikes        SignalLike[]
+  signalRegistrations SignalRegistration[]
+  broadcastReactions  BroadcastReaction[]
+  supportTickets     SupportTicket[]
+  supportMessages    SupportMessage[]
+
+  @@map("users")
+}
+
+model NotificationPreference {
+  userId                   String  @id @map("user_id") @db.Uuid
+  notifyNewSignals         Boolean @default(true) @map("notify_new_signals")
+  notifyTpHits             Boolean @default(true) @map("notify_tp_hits")
+  notifyBreakEven          Boolean @default(true) @map("notify_break_even")
+  notifyDailyReports       Boolean @default(true) @map("notify_daily_reports")
+  notifyAnalystBroadcasts  Boolean @default(true) @map("notify_analyst_broadcasts")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+model Signal {
+  id                      String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  analystId               String          @map("analyst_id") @db.Uuid
+  symbol                  String          @default("XAUUSD") @db.VarChar(20)
+  direction               SignalDirection
+  entryPrice              Decimal         @map("entry_price") @db.Decimal(12, 2)
+  tp1Price                Decimal         @map("tp1_price") @db.Decimal(12, 2)
+  tp2Price                Decimal?        @map("tp2_price") @db.Decimal(12, 2)
+  tp3Price                Decimal?        @map("tp3_price") @db.Decimal(12, 2)
+  slPrice                 Decimal         @map("sl_price") @db.Decimal(12, 2)
+  breakEvenPrice          Decimal?        @map("break_even_price") @db.Decimal(12, 2)
+  status                  SignalStatus    @default(ACTIVE)
+  pipsResult              Int             @default(0) @map("pips_result")
+  minTier                 SubscriptionTier @default(VIP_GOLD) @map("min_tier")
+  likesBoostOffset        Int             @default(0) @map("likes_boost_offset")
+  registrationsBoostOffset Int            @default(0) @map("registrations_boost_offset")
+  analystNoteAr           String?         @map("analyst_note_ar")
+  analystNoteEn           String?         @map("analyst_note_en")
+  publishedAt             DateTime        @default(now()) @map("published_at") @db.Timestamptz(6)
+  updatedAt               DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  analyst        User                 @relation("SignalAnalyst", fields: [analystId], references: [id])
+  updates        SignalUpdate[]
+  likes          SignalLike[]
+  registrations  SignalRegistration[]
+
+  @@index([publishedAt(sort: Desc)], map: "idx_signals_published_at")
+  @@map("signals")
+}
+
+// Real user likes on signal card
+model SignalLike {
+  signalId  String   @map("signal_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  signal Signal @relation(fields: [signalId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([signalId, userId])
+  @@map("signal_likes")
+}
+
+// Real user trade registrations ("سجلت التوصية") + Personal Trader Ledger
+model SignalRegistration {
+  signalId     String   @map("signal_id") @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  customLotSize Decimal? @map("custom_lot_size") @db.Decimal(8, 2)
+  realizedPips Int      @default(0) @map("realized_pips")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  signal Signal @relation(fields: [signalId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([signalId, userId])
+  @@map("signal_registrations")
+}
+
+// Live Analyst Timeline Updates per Signal
+model SignalUpdate {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  signalId  String   @map("signal_id") @db.Uuid
+  analystId String   @map("analyst_id") @db.Uuid
+  eventType String   @map("event_type") @db.VarChar(40)
+  messageAr String   @map("message_ar")
+  messageEn String   @map("message_en")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  signal  Signal @relation(fields: [signalId], references: [id], onDelete: Cascade)
+  analyst User   @relation(fields: [analystId], references: [id])
+
+  @@map("signal_updates")
+}
+
+// Analyst Broadcast Messages Channel
+model AnalystBroadcast {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  analystId       String   @map("analyst_id") @db.Uuid
+  titleAr         String   @map("title_ar") @db.VarChar(200)
+  titleEn         String   @map("title_en") @db.VarChar(200)
+  bodyAr          String   @map("body_ar")
+  bodyEn          String   @map("body_en")
+  category        String   @default("announcement") @db.VarChar(20)
+  fireBoostOffset Int      @default(0) @map("fire_boost_offset")
+  likeBoostOffset Int      @default(0) @map("like_boost_offset")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  analyst   User                 @relation(fields: [analystId], references: [id])
+  reactions BroadcastReaction[]
+
+  @@map("analyst_broadcasts")
+}
+
+// Real user emoji reactions (🔥 / 👍) on broadcast posts
+model BroadcastReaction {
+  broadcastId String   @map("broadcast_id") @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  reaction    String   @db.VarChar(10)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  broadcast AnalystBroadcast @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([broadcastId, userId])
+  @@map("broadcast_reactions")
+}
+
+// Promotional Banners CMS
+model PromoBanner {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  titleAr     String   @map("title_ar") @db.VarChar(180)
+  titleEn     String   @map("title_en") @db.VarChar(180)
+  subtitleAr  String?  @map("subtitle_ar") @db.VarChar(255)
+  subtitleEn  String?  @map("subtitle_en") @db.VarChar(255)
+  ctaTextAr   String?  @map("cta_text_ar") @db.VarChar(60)
+  ctaTextEn   String?  @map("cta_text_en") @db.VarChar(60)
+  actionUrl   String?  @map("action_url")
+  sortOrder   Int      @default(0) @map("sort_order")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("promo_banners")
+}
+
+// Daily Market Reports
+model DailyReport {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reportDate       DateTime @unique @map("report_date") @db.Date
+  summaryAr        String   @map("summary_ar")
+  summaryEn        String   @map("summary_en")
+  supportLevels    String?  @map("support_levels") @db.VarChar(120)
+  resistanceLevels String?  @map("resistance_levels") @db.VarChar(120)
+  outlookAr        String?  @map("outlook_ar")
+  outlookEn        String?  @map("outlook_en")
+  pdfUrl           String?  @map("pdf_url")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("daily_reports")
+}
+
+// Tier-Prioritized Support Tickets
+model SupportTicket {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  priorityWeight Int     @default(1) @map("priority_weight")
+  subject       String   @db.VarChar(200)
+  status        String   @default("OPEN") @db.VarChar(20)
+  lastMessageAt DateTime @default(now()) @map("last_message_at") @db.Timestamptz(6)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages SupportMessage[]
+
+  @@index([status, priorityWeight(sort: Desc), lastMessageAt(sort: Desc)], map: "idx_tickets_priority")
+  @@map("support_tickets")
+}
+
+model SupportMessage {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ticketId    String   @map("ticket_id") @db.Uuid
+  senderId    String   @map("sender_id") @db.Uuid
+  messageText String   @map("message_text")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender User          @relation(fields: [senderId], references: [id])
+
+  @@map("support_messages")
+}
+
+// High-impact economic events (News Pulse countdowns: CPI / NFP / FOMC)
+model EconomicEvent {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  titleAr   String   @map("title_ar") @db.VarChar(200)
+  titleEn   String   @map("title_en") @db.VarChar(200)
+  currency  String   @default("USD") @db.VarChar(8)
+  impact    String   @default("HIGH") @db.VarChar(20)
+  eventTime DateTime @map("event_time") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([eventTime])
+  @@map("economic_events")
+}

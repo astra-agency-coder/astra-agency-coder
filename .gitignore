@@ -23,3 +23,18 @@ deliveries/*/research/raw/
 AYZR-Project-*.zip
 deliveries/ayzr/**/node_modules/
 deliveries/ayzr/**/dist/
+
+# AYZR v3 production codebase (deliveries/ayzr-production)
+AYZR_Full_Production_Codebase_*.zip
+deliveries/ayzr-production/**/node_modules/
+deliveries/ayzr-production/**/.next/
+deliveries/ayzr-production/**/dist/
+deliveries/ayzr-production/**/build/
+deliveries/ayzr-production/**/.dart_tool/
+deliveries/ayzr-production/**/.gradle/
+deliveries/ayzr-production/infrastructure/.env
+deliveries/ayzr-production/infrastructure/backups/
+deliveries/ayzr-production/backend/.env
+deliveries/ayzr-production/admin_dashboard/.env.local
+deliveries/ayzr-production/**/google-services.json
+deliveries/ayzr-production/**/GoogleService-Info.plist

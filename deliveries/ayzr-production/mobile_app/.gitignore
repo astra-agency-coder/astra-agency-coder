@@ -1,0 +1,30 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Platform
+ios/Pods/
+ios/.symlinks/
+android/.gradle/
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+
+# Firebase configs (operator-specific — see google-services.json.example)
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+
+# Env
+.env
+*.log
+.DS_Store

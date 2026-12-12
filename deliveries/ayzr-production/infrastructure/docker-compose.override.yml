@@ -1,0 +1,9 @@
+# Local development override: publish DB/Redis to the host so the backend can
+# run outside Docker. Not used on the VPS (deploy.sh runs without this file).
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:5433:5432"
+  redis:
+    ports:
+      - "127.0.0.1:6380:6379"

@@ -24,29 +24,14 @@ runtime is ephemeral (idle-recycled); this repo is not. Commit often.
   in `/proc/1/environ`. `ops/astra.py` handles this.
 - The SDK is **not** installed locally and cannot be pip-installed (permission
   denied). Use the REST API, not `import openhands`.
-- Company site: `deliveries/astra-site-v2/` (canonical public site, Next.js).
-  Served by `serve.sh` on `ASTRA_SITE_PORT` (default 12000); the site carries a
-  **live trading terminal** at `/[lang]/terminal` (ar/en/tr) — a fixed, dense
-  desk that reuses the tested canvas engine from the trading deck. It reads the
-  engine through its own `/api/terminal` proxy (server-side), so the browser
-  never talks to the engine origin and stays same-origin. Public URL:
-  `https://work-1-lkpxywjdeyhpzogp.prod-runtime.all-hands.dev/`.
-  (`deliveries/astra-site/` is the earlier static site, kept for reference.)
-- Astra Trading deck: `deliveries/astra-trading/` (gold analysis SaaS, ar/en/tr).
-  The API (`api/app.py`, FastAPI) also serves the deck's static files, so the
-  whole product is **one origin on one port** — no CORS, no second deployment.
-  Run it on **12001** (`uvicorn app:app --port 12001`); 12000 stays the company
-  site because `ops/heal.py` and `deliveries/astra-site/healthcheck.sh` both
-  assume `ASTRA_SITE_PORT=12000`. Public URL:
-  `https://work-2-lkpxywjdeyhpzogp.prod-runtime.all-hands.dev/`.
-- AYZR platform: `deliveries/ayzr/ayzr-project/` holds the uploaded AYZR source
-  (`ayzar-design-system/` = 14 static pages; `ayzar-react/` = React 18 + Vite +
-  TS + Zustand channel app). Published copies live in the site's `public/ayzr/`
-  (static pages) and `public/ayzr/app/index.html` (built single-file bundle).
-  `/ayzr` is excluded from the locale proxy and redirected to
-  `/ayzr/index.html`. Rebuild with `npm install && npm run build` in
-  `ayzar-react`, then copy `dist/index.html` into `public/ayzr/app/`.
-  Roles: `?as=analyst#/analyst`, `?as=admin#/admin`.
+- Deployments: `deliveries/ayzr-production/` holds the only current project —
+  the AYZR v3 production codebase (`backend/` NestJS + Prisma, `admin_dashboard/`
+  Next.js 14, `mobile_app/` Flutter, `infrastructure/` Docker Compose + Nginx).
+  Nothing is deployed yet: `./up.sh` is a no-op and `ops/heal.py` has no site or
+  engine checks. Wire the next deployment into `ops/astra.py:ensure_services()`
+  and `up.sh` when it is ready.
+  All earlier projects (company site, trading deck, AYZR v2 demo, upwork profile)
+  were removed at the Owner's request; see git tag `pre-clean-20261212T222134Z`.
 - Department repos: one **private** GitHub repo per department
   (`dept-engineering`, `dept-security`, …), each reachable only by its own
   manager's deploy key. Map: `company/departments/{repos,access}.json`.
@@ -55,7 +40,7 @@ runtime is ephemeral (idle-recycled); this repo is not. Commit often.
 
 ## Commands you will use
 ```bash
-./up.sh                                # bring up site (12000) + trading (12001)
+./up.sh                                # bring up the current deployment
 python3 ops/astra.py status            # company + roster + tasks
 python3 ops/astra.py roster            # agent list
 python3 ops/astra.py hire <name> --dept <D> --reports-to <mgr> --tools a,b

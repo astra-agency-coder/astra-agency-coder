@@ -1,0 +1,10 @@
+{
+  "//": "EXAMPLE ONLY — replace with your own Firebase project file (Firebase Console > Project Settings > iOS app > GoogleService-Info.plist).",
+  "PROJECT_ID": "your-firebase-project-id",
+  "BUNDLE_ID": "com.ayzr.app",
+  "GOOGLE_APP_ID": "1:000000000000:ios:0000000000000000000000",
+  "API_KEY": "YOUR_IOS_API_KEY",
+  "GCM_SENDER_ID": "000000000000",
+  "IS_ADS_ENABLED": false,
+  "IS_ANALYTICS_ENABLED": false
+}

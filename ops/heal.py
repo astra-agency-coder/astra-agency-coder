@@ -27,20 +27,6 @@ import astra  # noqa: E402
 MAX_ATTEMPTS = 3
 HEAL_LOG = ROOT / "ops" / "logs" / "heal.jsonl"
 
-# Company site deployment (deliveries/astra-site) — the canonical public site,
-# bound to ASTRA_SITE_PORT (default 12000). This SUPERSEDES the earlier
-# astra-launch "intro_site" check, which shared the same port: leaving both in
-# place would let the older launcher win the port and regress the public site.
-# Expected up unless ASTRA_SITE_EXPECTED=0; repaired by re-running the
-# idempotent launcher, bounded by MAX_ATTEMPTS.
-SITE_DIR = ROOT / "deliveries" / "astra-site-v2"
-SITE_SERVE = SITE_DIR / "serve.sh"
-SITE_PORT = os.environ.get("ASTRA_SITE_PORT", "12000")
-# Fallback for a hard rollback: the previous static site, kept intact.
-SITE_FALLBACK_DIR = ROOT / "deliveries" / "astra-site"
-SITE_FALLBACK_SERVE = SITE_FALLBACK_DIR / "serve.sh"
-
-
 def now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -110,19 +96,6 @@ def _repair_secrets() -> str:
     raise RuntimeError(f"secret patterns present, manual action required: {offenders}")
 
 
-def _repair_site() -> str:
-    """Re-run the idempotent launcher to (re)start the company site."""
-    if not SITE_SERVE.exists():
-        raise RuntimeError(f"launcher not found: {SITE_SERVE}")
-    p = subprocess.run(["bash", str(SITE_SERVE)], capture_output=True, text=True,
-                       env={**os.environ, "ASTRA_SITE_PORT": SITE_PORT}, timeout=900)
-    tail = (p.stdout + p.stderr).strip().splitlines()
-    detail = tail[-1] if tail else "no output"
-    if p.returncode != 0:
-        raise RuntimeError(f"serve.sh exited {p.returncode}: {detail}")
-    return f"serve.sh ok: {detail}"
-
-
 # ── check registry ───────────────────────────────────────────────────
 # Each entry: (name, detect()->bool_ok, repair()->str)
 
@@ -180,47 +153,6 @@ def _site_expected() -> bool:
     return os.environ.get("ASTRA_SITE_EXPECTED", "1") not in ("0", "false", "no")
 
 
-def _detect_site() -> bool:
-    if not _site_expected():
-        return True  # opt-out: site intentionally down, nothing to repair
-    import urllib.request
-    url = f"http://127.0.0.1:{SITE_PORT}/en"
-    try:
-        with urllib.request.urlopen(url, timeout=5) as r:
-            return r.status == 200
-    except Exception:
-        return False
-
-
-ENGINE_PORT = os.environ.get("ASTRA_TRADING_PORT", "12001")
-
-
-def _detect_engine() -> bool:
-    import urllib.request
-    try:
-        with urllib.request.urlopen(
-            f"http://127.0.0.1:{ENGINE_PORT}/api/version", timeout=5
-        ) as r:
-            return r.status == 200
-    except Exception:
-        return False
-
-
-def _repair_engine() -> str:
-    """Restart the Astra Trading engine detached (runtime recycles kill it)."""
-    api_dir = ROOT / "deliveries" / "astra-trading" / "api"
-    if not api_dir.exists():
-        raise RuntimeError(f"engine dir not found: {api_dir}")
-    log = open("/tmp/astra12001.log", "ab")
-    proc = subprocess.Popen(
-        ["python3", "-m", "uvicorn", "app:app", "--host", "0.0.0.0",
-         "--port", ENGINE_PORT],
-        cwd=str(api_dir), stdout=log, stderr=subprocess.STDOUT,
-        start_new_session=True,
-    )
-    return f"engine restarted (pid {proc.pid}) on :{ENGINE_PORT}"
-
-
 CHECKS = [
     ("agent_server", _detect_server, None, "external", "agent server unreachable — escalate"),
     ("api_auth", _detect_auth, None, "external", "API auth failing — escalate"),
@@ -229,10 +161,6 @@ CHECKS = [
     ("memory", _detect_memory, _repair_memory, "internal", "memory files missing"),
     ("secrets", _detect_secrets, _repair_secrets, "critical", "secret leak"),
     ("disk", _detect_disk, None, "external", "low disk space"),
-    ("astra_site", _detect_site, _repair_site, "internal",
-     "company site down on :" + SITE_PORT + " — set ASTRA_SITE_EXPECTED=0 to opt out"),
-    ("trading_engine", _detect_engine, _repair_engine, "internal",
-     "trading engine down on :" + ENGINE_PORT + " — terminal falls back to snapshot"),
 ]
 
 

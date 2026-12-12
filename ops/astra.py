@@ -335,7 +335,6 @@ SKIP_SUFFIX = {".png", ".jpg", ".jpeg", ".gif", ".pdf", ".zip", ".gz", ".whl",
 SKIP_FILES = {
     "ops/astra.py",
     "ops/tests/run_tests.py",
-    "deliveries/astra-trading/security/secret_scan.sh",
 }
 
 
@@ -362,107 +361,14 @@ def scan_secrets() -> tuple[bool, list[str]]:
                 offenders.append(f"{path.relative_to(ROOT)}:{label}")
     return (not offenders, offenders)
 
-def ensure_trading_loop() -> dict:
-    """Idempotently ensure the Astra Trading scan+score loop is running.
-
-    Called by the scheduler every 10 minutes. If the loop process is already
-    alive it does nothing; otherwise it restarts it detached. This is what keeps
-    setups flowing from `proposed` to a scored outcome when the runtime is idle
-    or has just been recycled.
-    """
-    pattern = r"^python3 engine/loop\.py --interval"
-    running = subprocess.run(["pgrep", "-f", pattern],
-                             capture_output=True, text=True).stdout.split()
-    if running:
-        return {"ok": True, "action": "already-running", "pids": running}
-
-    api = "http://127.0.0.1:12001"
-    trading = ROOT / "deliveries" / "astra-trading"
-    log = open("/tmp/astra-loop.log", "ab")
-    proc = subprocess.Popen(
-        ["python3", "engine/loop.py", "--interval", "300"],
-        cwd=str(trading), stdout=log, stderr=subprocess.STDOUT,
-        env={**os.environ, "ASTRA_API_BASE": api},
-        start_new_session=True,
-    )
-    return {"ok": True, "action": "started", "pid": proc.pid, "api": api}
-
-
-def _port_ok(port: int, path: str = "/", timeout: float = 3.0) -> bool:
-    try:
-        with urllib.request.urlopen(
-            f"http://127.0.0.1:{port}{path}", timeout=timeout
-        ) as r:
-            return r.status == 200
-    except Exception:
-        return False
-
-
-def _engine_deps_ok() -> bool:
-    import importlib.util
-    return all(importlib.util.find_spec(m) for m in ("fastapi", "uvicorn", "httpx"))
-
-
-def _ensure_engine_deps() -> bool:
-    """Reinstall engine deps when a runtime recycle wiped site-packages."""
-    if _engine_deps_ok():
-        return True
-    req = ROOT / "deliveries" / "astra-trading" / "requirements.txt"
-    p = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", str(req)],
-                       capture_output=True, text=True)
-    return p.returncode == 0 and _engine_deps_ok()
-
-
 def ensure_services() -> dict:
-    """Idempotently ensure both public services are serving.
+    """Report service state.
 
-    The runtime recycles when idle, which kills every child process. This brings
-    the company site (:12000, Next.js) and the Astra Trading engine (:12001,
-    FastAPI) back, starting only what is actually down. Safe to run repeatedly.
+    The previous company site (:12000) and trading engine (:12001) were removed
+    with the old projects. Nothing is auto-started until a project is deployed
+    again; this stays as the single place to wire the next deployment in.
     """
-    started = []
-
-    if not _port_ok(12001, "/api/version"):
-        _ensure_engine_deps()
-        trading_api = ROOT / "deliveries" / "astra-trading" / "api"
-        log = open("/tmp/astra12001.log", "ab")
-        proc = subprocess.Popen(
-            ["python3", "-m", "uvicorn", "app:app", "--host", "0.0.0.0",
-             "--port", "12001"],
-            cwd=str(trading_api), stdout=log, stderr=subprocess.STDOUT,
-            start_new_session=True,
-        )
-        started.append({"service": "trading-engine", "port": 12001, "pid": proc.pid})
-        for _ in range(20):
-            time.sleep(1)
-            if _port_ok(12001, "/api/version"):
-                break
-
-    if not _port_ok(12000, "/en"):
-        site = ROOT / "deliveries" / "astra-site-v2"
-        if not (site / ".next").exists():
-            subprocess.run(["npm", "install", "--no-audit", "--no-fund"],
-                           cwd=str(site), capture_output=True, text=True)
-            subprocess.run(["npm", "run", "build"], cwd=str(site),
-                           capture_output=True, text=True)
-        log = open("/tmp/astra-site-v2.log", "ab")
-        proc = subprocess.Popen(
-            ["npm", "run", "start", "--", "--port", "12000", "-H", "0.0.0.0"],
-            cwd=str(site), stdout=log, stderr=subprocess.STDOUT,
-            start_new_session=True,
-        )
-        started.append({"service": "company-site", "port": 12000, "pid": proc.pid})
-        for _ in range(30):
-            time.sleep(1)
-            if _port_ok(12000, "/en"):
-                break
-
-    return {
-        "ok": _port_ok(12000, "/en") and _port_ok(12001, "/api/version"),
-        "started": started,
-        "site_12000": _port_ok(12000, "/en"),
-        "engine_12001": _port_ok(12001, "/api/version"),
-    }
+    return {"ok": True, "started": [], "note": "no services configured"}
 
 
 # ── CLI ──────────────────────────────────────────────────────────────
@@ -545,8 +451,6 @@ def main() -> None:
         clean, offenders = scan_secrets()
         print(json.dumps({"clean": clean, "offenders": offenders}, indent=2))
         sys.exit(0 if clean else 1)
-    elif a.cmd == "ensure-trading-loop":
-        print(json.dumps(ensure_trading_loop(), indent=2))
     elif a.cmd == "ensure-up":
         print(json.dumps(ensure_services(), indent=2))
 
