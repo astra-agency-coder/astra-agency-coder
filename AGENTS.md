@@ -39,6 +39,14 @@ runtime is ephemeral (idle-recycled); this repo is not. Commit often.
   site because `ops/heal.py` and `deliveries/astra-site/healthcheck.sh` both
   assume `ASTRA_SITE_PORT=12000`. Public URL:
   `https://work-2-lkpxywjdeyhpzogp.prod-runtime.all-hands.dev/`.
+- AYZR platform: `deliveries/ayzr/ayzr-project/` holds the uploaded AYZR source
+  (`ayzar-design-system/` = 14 static pages; `ayzar-react/` = React 18 + Vite +
+  TS + Zustand channel app). Published copies live in the site's `public/ayzr/`
+  (static pages) and `public/ayzr/app/index.html` (built single-file bundle).
+  `/ayzr` is excluded from the locale proxy and redirected to
+  `/ayzr/index.html`. Rebuild with `npm install && npm run build` in
+  `ayzar-react`, then copy `dist/index.html` into `public/ayzr/app/`.
+  Roles: `?as=analyst#/analyst`, `?as=admin#/admin`.
 - Department repos: one **private** GitHub repo per department
   (`dept-engineering`, `dept-security`, …), each reachable only by its own
   manager's deploy key. Map: `company/departments/{repos,access}.json`.
