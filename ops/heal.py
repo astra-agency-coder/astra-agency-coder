@@ -149,6 +149,61 @@ def _detect_disk() -> bool:
     return free > 200 * 1024 * 1024
 
 
+MANAGERS = ["astra-cto", "astra-cmo", "astra-cbdo", "astra-cpo", "astra-coo",
+            "astra-cqo", "astra-cro", "astra-ccr", "astra-ciso", "astra-cao"]
+
+
+def _deploy_key_name(manager: str) -> str:
+    return f"{manager.upper().replace('-', '_')}_DEPLOY_KEY"
+
+
+def _detect_credentials() -> bool:
+    """A runtime recycle wipes the secret store and ~/.astra/keys.
+
+    That silently disables GitHub and every manager's repo access, so treat it
+    as unhealthy rather than discovering it later from a failed task.
+    """
+    import secrets as secret_store
+    if not secret_store.resolve("GITHUB_TOKEN_WRITE"):
+        return False
+    return all(secret_store.resolve(_deploy_key_name(m)) for m in MANAGERS)
+
+
+def _repair_credentials() -> str:
+    """Restore the token from the git remote, then re-issue manager deploy keys.
+
+    The remote URL already carries the Owner-supplied PAT, so the token can be
+    recovered without any Owner involvement. Deploy keys cannot be recovered
+    that way (GitHub never returns a private key), so they are rotated and
+    re-registered, which is the documented path in ops/rotate_dept_keys.py.
+    """
+    import re
+    import subprocess
+    import secrets as secret_store
+
+    steps = []
+    if not secret_store.resolve("GITHUB_TOKEN_WRITE"):
+        url = subprocess.run(["git", "remote", "get-url", "origin"],
+                             cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        m = re.match(r"https://(?:[^@/]*:)?([^@/]+)@github\.com/", url)
+        if not m:
+            raise RuntimeError("no credential in origin remote to restore the token from")
+        token = m.group(1)
+        if not secret_store.put("GITHUB_TOKEN_WRITE", token,
+                                "restored from git remote after runtime recycle"):
+            raise RuntimeError("could not store GITHUB_TOKEN_WRITE")
+        steps.append("token restored from remote")
+
+    missing = [m for m in MANAGERS if not secret_store.resolve(_deploy_key_name(m))]
+    if missing:
+        r = subprocess.run([sys.executable, str(ROOT / "ops" / "rotate_dept_keys.py")],
+                           cwd=ROOT, capture_output=True, text=True, timeout=600)
+        if r.returncode != 0:
+            raise RuntimeError(f"key rotation failed: {r.stderr.strip()[:200]}")
+        steps.append(f"rotated {len(missing)} deploy key(s)")
+    return "; ".join(steps) or "nothing to do"
+
+
 def _site_expected() -> bool:
     return os.environ.get("ASTRA_SITE_EXPECTED", "1") not in ("0", "false", "no")
 
@@ -160,6 +215,8 @@ CHECKS = [
     ("roster", _detect_roster, _repair_roster, "internal", "roster inconsistent"),
     ("memory", _detect_memory, _repair_memory, "internal", "memory files missing"),
     ("secrets", _detect_secrets, _repair_secrets, "critical", "secret leak"),
+    ("credentials", _detect_credentials, _repair_credentials, "internal",
+     "GitHub token / manager deploy keys missing — cannot restore automatically"),
     ("disk", _detect_disk, None, "external", "low disk space"),
 ]
 
