@@ -1,0 +1,69 @@
+/* ============================================================
+   Experience AYZR — مشهد الهاتف ثلاثي الأبعاد (أمر الجولة قسم 3)
+   CSS 3D Transforms + Sticky Scroll — بلا مكتبات ثقيلة.
+   الحركة كلها على transform/opacity فقط (بلا إعادة تخطيط).
+   Scroll Progress يحدد: المشهد النشط + ميلان الهاتف + عمق الظل.
+   reduced-motion → نسخة ثابتة أنيقة بلا حركة.
+   موبايل ≤760px → هاتف ثابت فوق + كاروسيل لقطات بscroll-snap.
+   ============================================================ */
+.ax-section{position:relative;height:520vh} /* مسار التمرير: 5 مشاهد × تداخل — sticky يثبّت الهاتف */
+.ax-sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;overflow:hidden;
+  background:radial-gradient(900px 420px at 82% 30%,rgba(56,182,255,.10),transparent 60%),
+             radial-gradient(700px 400px at 12% 80%,rgba(232,180,90,.07),transparent 60%)}
+.ax-inner{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;width:100%;padding:0 24px;max-width:1200px;margin:0 auto}
+[dir=rtl] .ax-inner{grid-template-columns:1fr 1fr}
+.ax-copy{position:relative;min-height:300px}
+.ax-scene{position:absolute;inset:0;opacity:0;transform:translateY(18px);
+  transition:opacity .45s var(--ease-premium),transform .45s var(--ease-premium);pointer-events:none}
+.ax-scene.on{opacity:1;transform:none;pointer-events:auto}
+.ax-scene .kicker{color:var(--gold);font-weight:700;font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.ax-scene h3{font-size:clamp(24px,3.4vw,38px);line-height:1.3;margin-bottom:14px}
+.ax-scene p{color:var(--text-2);font-size:clamp(14px,1.6vw,17px);max-width:440px;margin-bottom:18px}
+.ax-scene .ax-cta{display:inline-flex;align-items:center;gap:8px;color:var(--blue);font-weight:700;font-size:14.5px}
+.ax-stage{display:grid;place-items:center;perspective:1400px;perspective-origin:50% 45%}
+.ax-phone{will-change:transform;transform:rotateY(var(--ax-ry,-24deg)) rotateX(var(--ax-rx,6deg)) rotateZ(var(--ax-rz,0deg)) scale(var(--ax-s,1));
+  transition:transform .12s linear}
+.ax-phone::after{content:"";position:absolute;inset:-14% -20%;z-index:-1;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(56,182,255,.14),transparent 72%)}
+.ax-phone .shadow{position:absolute;bottom:-9%;inset-inline:6%;height:44px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(0,6,24,.55),transparent 70%);
+  filter:blur(6px);transition:opacity .3s,transform .3s}
+.ax-progress{position:absolute;bottom:26px;inset-inline-start:50%;transform:translateX(-50%);
+  display:flex;gap:8px;z-index:5}
+.ax-progress i{width:26px;height:3px;border-radius:99px;background:var(--line);transition:background .3s}
+.ax-progress i.on{background:var(--grad-blue)}
+/* اللمسة النهائية: شارة حية داخل إطار الهاتف */
+.ax-phone .ax-badge{position:absolute;top:44px;inset-inline-end:-26px;z-index:4;
+  background:rgba(10,18,48,.9);border:1px solid var(--line);color:var(--blue);
+  padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;backdrop-filter:blur(4px);
+  box-shadow:0 8px 24px rgba(2,10,40,.5)}
+.ax-phone .ax-badge.g{color:var(--gold);inset-inline-end:auto;inset-inline-start:-26px;bottom:70px;top:auto}
+
+/* ───── موبايل: تجربة بديلة كاملة ───── */
+@media (max-width:760px){
+  .ax-section{height:auto}
+  .ax-sticky{position:static;height:auto;display:block;padding:10px 0 30px}
+  .ax-inner{grid-template-columns:1fr;gap:18px;padding:0 18px}
+  .ax-stage{perspective:none;order:-1;margin:6px auto 0}
+  .ax-phone{transform:none!important;transition:none}
+  .ax-phone .shadow{opacity:.5}
+  .ax-scene{position:static;opacity:1;transform:none;pointer-events:auto;display:none}
+  .ax-scene.on{display:block}
+  .ax-copy{min-height:0}
+  .ax-carousel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 18px 10px}
+  .ax-carousel img{scroll-snap-align:center;width:46%;min-width:150px;border-radius:18px;
+    border:1px solid var(--line);box-shadow:var(--shadow)}
+  .ax-progress{position:static;transform:none;justify-content:center;margin-top:10px}
+}
+@media (min-width:761px){ .ax-carousel{display:none} }
+
+/* ───── reduced motion: نسخة ثابتة ───── */
+@media (prefers-reduced-motion: reduce){
+  .ax-section{height:auto}
+  .ax-sticky{position:static;height:auto;padding:40px 0}
+  .ax-scene{position:static;opacity:1;transform:none;pointer-events:auto;margin-bottom:34px}
+  .ax-scene:not(.on){opacity:1}
+  .ax-phone{transform:none!important}
+  .ax-copy{min-height:0}
+  .ax-phone .screen-img{transition:none}
+}

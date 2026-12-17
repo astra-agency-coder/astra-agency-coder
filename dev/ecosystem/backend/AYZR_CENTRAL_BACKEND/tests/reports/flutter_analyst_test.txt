@@ -1,0 +1,5 @@
+== run log ==
+applications/AYZR_ANALYST/test/l10n_test.dart
+00:02 +36: /home/z/my-project/_correction/extracted/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/l10n_test.dart: AR/EN full key parity — no raw key leakage
+00:02 +37: /home/z/my-project/_correction/extracted/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/l10n_test.dart: unknown locale falls back to Arabic
+00:02 +38: All tests passed!

@@ -3,6 +3,20 @@
 **Manager:** `astra-ccr`
 **Reports to:** CEO (`astra-ceo`)
 
+## Repository
+Private repository: `astra-agency-coder/dept-creative`
+Access: this manager's own write-enabled deploy key, bound to this repo only.
+
+```
+python3 ops/deptrepo.py clone astra-ccr
+python3 ops/deptrepo.py save  astra-ccr "message"
+python3 ops/deptrepo.py ls    astra-ccr
+```
+
+Durable department knowledge goes in `knowledge/`; per-agent work records in `work/<agent>/`.
+Never commit secrets, keys, tokens, customer data or wallet material.
+
+
 ## Mandate
 Video production, graphic design, brand assets, thumbnails.
 

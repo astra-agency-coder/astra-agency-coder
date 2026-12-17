@@ -1,0 +1,15 @@
+{
+  "name": "ayzr-command-center",
+  "version": "1.0.0",
+  "description": "AYZR Command Center — لوحة القيادة العليا لمنظومة AYZR (Owner / Super Admin). Node.js خالص بدون اعتماديات خارجية.",
+  "private": true,
+  "type": "commonjs",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "seed": "node server/seed.js",
+    "start": "node server/server.js",
+    "dev": "node server/server.js",
+    "test": "node --test tests/"
+  },
+  "license": "UNLICENSED"
+}

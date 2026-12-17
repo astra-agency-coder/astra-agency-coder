@@ -1,0 +1,21 @@
+{
+  "name": "ayzr-central-backend",
+  "version": "1.0.0",
+  "description": "AYZR Central Backend — المنظومة الخلفية المركزية (Modular Monolith) لمنظومة AYZR: بوابة واحدة تخدم AYZR User / Analyst / Support / Command Center.",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js",
+    "seed": "node src/seed.js",
+    "test": "node --test tests/auth_account.test.js tests/recovery.test.js tests/notifications.test.js tests/ads_disclaimer_channels.test.js tests/integration.test.js tests/market_calendar_localization.test.js tests/language_normalization.test.js tests/plans_localization.test.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "pg": "^8.23.1",
+    "pg-mem": "^3.0.14"
+  }
+}

@@ -1,0 +1,6 @@
+# APNs — أضف القيم الحقيقية في بيئة الخادم فقط (لا تُخزن هنا)
+APNS_KEY_ID=XXXXXXXXXX
+APNS_TEAM_ID=XXXXXXXXXX
+APNS_KEY_P8="YOUR_P8_PRIVATE_KEY_HERE (paste your Apple key content at deploy time)\n...\n-----END PRIVATE KEY-----\n"
+APNS_BUNDLE=com.ayzr.ayzr_user_app
+APNS_ENV=production

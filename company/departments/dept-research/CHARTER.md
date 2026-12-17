@@ -3,6 +3,20 @@
 **Manager:** `astra-cro`
 **Reports to:** CEO (`astra-ceo`)
 
+## Repository
+Private repository: `astra-agency-coder/dept-research`
+Access: this manager's own write-enabled deploy key, bound to this repo only.
+
+```
+python3 ops/deptrepo.py clone astra-cro
+python3 ops/deptrepo.py save  astra-cro "message"
+python3 ops/deptrepo.py ls    astra-cro
+```
+
+Durable department knowledge goes in `knowledge/`; per-agent work records in `work/<agent>/`.
+Never commit secrets, keys, tokens, customer data or wallet material.
+
+
 ## Mandate
 Market, technical and competitive intelligence for the company.
 

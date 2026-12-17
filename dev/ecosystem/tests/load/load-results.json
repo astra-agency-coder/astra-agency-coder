@@ -1,0 +1,60 @@
+{
+  "users": 10000,
+  "events": 3,
+  "phases": {
+    "login": {
+      "totalReqs": 8,
+      "concurrency": 2,
+      "p50": 63.8,
+      "p95": 80.4,
+      "errors": 0,
+      "wallMs": 305
+    },
+    "notificationThroughput": {
+      "events": 3,
+      "targetsPerEvent": 10000,
+      "allDone": true,
+      "createdToDoneP50": 4402,
+      "createdToDoneP95": 10300,
+      "inboxRecordsWritten": 30000,
+      "notificationsPerSecond": 2641,
+      "wallMs": 11360,
+      "deliveryNote": "بدون توكنات Push مسجلة في بيئة الحمل → الحالة النهائية failed_final/no_active_device_tokens (صادقة) — القياس يغطي Outbox→استهداف→صندوق، وثروبت FCM/APNs الفعلي يتطلب مفاتيح الإنتاج"
+    },
+    "apiLatency": {
+      "recommendations": {
+        "totalReqs": 1500,
+        "concurrency": 50,
+        "p50": 26.5,
+        "p95": 67.1,
+        "errors": 0,
+        "wallMs": 1117
+      },
+      "banners": {
+        "totalReqs": 1500,
+        "concurrency": 50,
+        "p50": 23.7,
+        "p95": 56.1,
+        "errors": 0,
+        "wallMs": 930
+      },
+      "notificationsInbox": {
+        "totalReqs": 1500,
+        "concurrency": 50,
+        "p50": 58,
+        "p95": 115.7,
+        "errors": 0,
+        "wallMs": 2000
+      },
+      "health": {
+        "totalReqs": 1500,
+        "concurrency": 50,
+        "p50": 8.1,
+        "p95": 28.5,
+        "errors": 1210,
+        "wallMs": 337
+      }
+    }
+  },
+  "memory": 335470592
+}

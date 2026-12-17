@@ -1,0 +1,5 @@
+== run log ==
+_correction/extracted/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/profit_curve_test.dart
+00:04 +41: /home/z/my-project/_correction/extracted/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/profit_curve_test.dart: renders the neon curve with trades in both themes
+00:05 +42: /home/z/my-project/_correction/extracted/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/profit_curve_test.dart: empty trades render nothing (no invented data)
+00:05 +43: All tests passed!

@@ -3,6 +3,20 @@
 **Manager:** `astra-cao`
 **Reports to:** CEO (`astra-ceo`)
 
+## Repository
+Private repository: `astra-agency-coder/dept-analysis`
+Access: this manager's own write-enabled deploy key, bound to this repo only.
+
+```
+python3 ops/deptrepo.py clone astra-cao
+python3 ops/deptrepo.py save  astra-cao "message"
+python3 ops/deptrepo.py ls    astra-cao
+```
+
+Durable department knowledge goes in `knowledge/`; per-agent work records in `work/<agent>/`.
+Never commit secrets, keys, tokens, customer data or wallet material.
+
+
 ## Mandate
 Gold market analysis engine, its accuracy, and AI-proposed setups.
 

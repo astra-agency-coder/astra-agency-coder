@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AYZR Command Center — لوحة قيادة المالك</title>
+<link rel="stylesheet" href="/assets/css/theme.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A1428'/%3E%3Cpath d='M9 22L16 9l7 13h-4.4l-2.6-5.4L13.4 22z' fill='%232E8BFF'/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="app">
+  <!-- شاشة الدخول -->
+  <div id="login-screen" class="login-screen hidden">
+    <div class="login-glow"></div>
+    <div class="login-card glass">
+      <div class="login-brand">
+        <div class="brand-mark">A</div>
+        <div>
+          <div class="login-title">AYZR COMMAND CENTER</div>
+          <div class="login-sub">لوحة قيادة المالك — دخول إداري محمي</div>
+        </div>
+      </div>
+      <div id="login-step1">
+        <label class="field"><span>البريد الإداري</span><input id="login-email" type="email" autocomplete="username" placeholder="owner@ayzr.com"></label>
+        <label class="field"><span>كلمة المرور</span><input id="login-password" type="password" autocomplete="current-password" placeholder="••••••••••"></label>
+        <button id="login-next" class="btn primary full">متابعة إلى التحقق بخطوتين</button>
+      </div>
+      <div id="login-step2" class="hidden">
+        <div class="mfa-hint">أدخل رمز التحقق الست-أرقام من تطبيق المصادقة المرتبط بحسابك</div>
+        <input id="login-mfa" class="mfa-input" inputmode="numeric" maxlength="6" placeholder="——————">
+        <div id="dev-totp" class="dev-totp hidden"></div>
+        <button id="login-verify" class="btn primary full">تأكيد الدخول</button>
+        <button id="login-back" class="btn ghost full">رجوع</button>
+      </div>
+      <div id="login-error" class="login-error hidden"></div>
+      <div class="login-foot">جلسات مستقلة • MFA إلزامي • تدقيق كامل للعمليات</div>
+    </div>
+  </div>
+
+  <!-- هيكل التطبيق -->
+  <div id="shell" class="shell hidden">
+    <aside id="sidebar" class="sidebar"><div id="nav-groups"></div></aside>
+    <div class="main">
+      <header class="topbar">
+        <button id="nav-toggle" class="icon-btn" title="طي/توسيع القائمة">☰</button>
+        <button id="quick-search" class="search-pill">🔍 <span>بحث شامل…</span> <kbd>Ctrl+K</kbd></button>
+        <div class="topbar-space"></div>
+        <button id="quick-actions" class="btn ghost sm">⚡ إجراءات سريعة</button>
+        <button id="inbox-btn" class="icon-btn" title="صندوق الإشعارات">🔔<span id="inbox-badge" class="badge-dot hidden"></span></button>
+        <button id="theme-toggle" class="icon-btn" title="تبديل الوضع الليلي/النهاري">◐</button>
+        <div id="user-chip" class="user-chip"></div>
+        <button id="logout-btn" class="icon-btn" title="خروج">⏻</button>
+      </header>
+      <main id="content" class="content"></main>
+    </div>
+  </div>
+
+  <!-- طبقات عامة -->
+  <div id="search-overlay" class="overlay hidden">
+    <div class="search-panel glass">
+      <input id="search-input" placeholder="ابحث: مستخدم، موظف، تذكرة، معاملة، توصية، Token…">
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root"></div>
+</div>
+<script type="module" src="/assets/js/app.js"></script>
+</body>
+</html>

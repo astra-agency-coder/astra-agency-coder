@@ -1,0 +1,42 @@
+00:00 +0: loading /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart
+00:00 +0: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: AnalystSignalCard — all states × both themes BUY active (dark) renders values
+00:00 +1: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: AnalystSignalCard — all states × both themes SELL active (dark) renders values
+00:00 +2: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: AnalystSignalCard — all states × both themes TP1 hit (dark) renders values
+00:00 +3: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: AnalystSignalCard — all states × both themes TP2 hit (dark) renders values
+00:00 +4: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: AnalystSignalCard — all states × both themes TP3 completed (dark) renders values
+00:00 +5: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: AnalystSignalCard — all states × both themes SL hit (dark) renders values
+00:00 +6: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: AnalystSignalCard — all states × both themes closed manual (dark) renders values
+00:00 +7: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: AnalystSignalCard — all states × both themes BE secured (dark) renders values
+00:00 +8: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: AnalystSignalCard — all states × both themes BE hit (dark) renders values
+00:00 +9: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: AnalystSignalCard — all states × both themes BUY active (light) renders values
+00:00 +10: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: AnalystSignalCard — all states × both themes SELL active (light) renders values
+00:01 +11: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: AnalystSignalCard — all states × both themes TP1 hit (light) renders values
+00:01 +12: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: AnalystSignalCard — all states × both themes TP2 hit (light) renders values
+00:01 +13: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: AnalystSignalCard — all states × both themes TP3 completed (light) renders values
+00:01 +14: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: AnalystSignalCard — all states × both themes SL hit (light) renders values
+00:01 +15: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: AnalystSignalCard — all states × both themes closed manual (light) renders values
+00:01 +16: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: AnalystSignalCard — all states × both themes BE secured (light) renders values
+00:01 +17: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: AnalystSignalCard — all states × both themes BE hit (light) renders values
+00:01 +18: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: AnalystSignalCard — all states × both themes TP1 hit shows pips banner (approved A01)
+00:01 +19: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: AnalystSignalCard — all states × both themes secured state shows secured row (approved card anatomy)
+00:01 +20: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: Theme tokens dark theme carries the approved palette
+00:01 +21: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/card_widget_test.dart: Theme tokens light theme is a real daylight palette
+00:01 +22: loading /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/signal_guard_test.dart
+00:01 +22: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/signal_guard_test.dart: SignalActionGuard — allowed actions per state (A06) active allows TP1 + secure + edit + boost + SL + close
+00:01 +23: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/signal_guard_test.dart: SignalActionGuard — allowed actions per state (A06) tp1 allows TP2 but not TP1 again
+00:01 +24: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/signal_guard_test.dart: SignalActionGuard — allowed actions per state (A06) tp2 allows TP3
+00:01 +25: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/signal_guard_test.dart: SignalActionGuard — allowed actions per state (A06) terminal states disable everything
+00:01 +26: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/signal_guard_test.dart: SignalActionGuard — allowed actions per state (A06) apply maps actions to resulting states
+00:01 +27: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/signal_guard_test.dart: SignalActionGuard — allowed actions per state (A06) logical transition order guard
+00:01 +28: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/signal_guard_test.dart: SignalValidator — BUY/SELL price-order rules (A02) BUY rules
+00:01 +29: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/signal_guard_test.dart: SignalValidator — BUY/SELL price-order rules (A02) SELL rules
+00:01 +30: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/signal_guard_test.dart: SignalValidator — BUY/SELL price-order rules (A02) required fields
+00:01 +31: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/signal_guard_test.dart: Model parsing statusFromServer maps all nine states
+00:01 +32: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/signal_guard_test.dart: Model parsing audience mapping — Free/Pro/VIP Gold only (no invented tiers)
+00:01 +33: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/signal_guard_test.dart: Model parsing roleFromServer routes only analysts
+00:01 +34: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/signal_guard_test.dart: Model parsing ChannelItem.fromJson detects message vs recommendation
+00:01 +35: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/signal_guard_test.dart: Model parsing ConversationModel initials
+00:01 +36: loading /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/l10n_test.dart
+00:02 +36: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/l10n_test.dart: AR/EN full key parity — no raw key leakage
+00:02 +37: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_ANALYST/test/l10n_test.dart: unknown locale falls back to Arabic
+00:02 +38: All tests passed!

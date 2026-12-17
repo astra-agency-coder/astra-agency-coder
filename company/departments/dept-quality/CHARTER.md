@@ -3,6 +3,20 @@
 **Manager:** `astra-cqo`
 **Reports to:** CEO (`astra-ceo`)
 
+## Repository
+Private repository: `astra-agency-coder/dept-quality`
+Access: this manager's own write-enabled deploy key, bound to this repo only.
+
+```
+python3 ops/deptrepo.py clone astra-cqo
+python3 ops/deptrepo.py save  astra-cqo "message"
+python3 ops/deptrepo.py ls    astra-cqo
+```
+
+Durable department knowledge goes in `knowledge/`; per-agent work records in `work/<agent>/`.
+Never commit secrets, keys, tokens, customer data or wallet material.
+
+
 ## Mandate
 Independent verification of all deliverables before they ship.
 

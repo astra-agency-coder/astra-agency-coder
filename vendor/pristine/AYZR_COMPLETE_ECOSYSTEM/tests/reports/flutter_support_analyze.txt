@@ -1,0 +1,5 @@
+== run log ==
+ackage:ayzr_support_app/core/permissions/permissions.dart' is unnecessary because all of the used elements are also provided by the import of 'package:ayzr_support_app/data/models/staff_models.dart'. Try removing the import directive • test/staff_domain_test.dart:3:8 • unnecessary_import
+warning • Unused import: 'package:ayzr_support_app/data/repositories/support_repository.dart'. Try removing the import directive • test/staff_domain_test.dart:6:8 • unused_import
+
+51 issues found. (ran in 1.1s)

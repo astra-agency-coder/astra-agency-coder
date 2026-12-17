@@ -17,9 +17,11 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T10:36:47Z",
-      "updated_at": "2026-12-13T00:00:00Z",
+      "updated_at": "2026-12-17T17:42:26Z",
       "notes": "definition at .agents/agents/astra-cbdo.md",
-      "type": "manager"
+      "type": "manager",
+      "repo": "astra-agency-coder/dept-business-development",
+      "repo_access": "write (own repo only, per-manager deploy key)"
     },
     "astra-ceo": {
       "name": "astra-ceo",
@@ -58,9 +60,11 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T10:36:47Z",
-      "updated_at": "2026-12-13T00:00:00Z",
+      "updated_at": "2026-12-17T17:42:26Z",
       "notes": "definition at .agents/agents/astra-cmo.md",
-      "type": "manager"
+      "type": "manager",
+      "repo": "astra-agency-coder/dept-marketing",
+      "repo_access": "write (own repo only, per-manager deploy key)"
     },
     "astra-coo": {
       "name": "astra-coo",
@@ -78,9 +82,11 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T10:36:47Z",
-      "updated_at": "2026-12-13T00:00:00Z",
+      "updated_at": "2026-12-17T17:42:26Z",
       "notes": "definition at .agents/agents/astra-coo.md",
-      "type": "manager"
+      "type": "manager",
+      "repo": "astra-agency-coder/dept-operations",
+      "repo_access": "write (own repo only, per-manager deploy key)"
     },
     "astra-cpo": {
       "name": "astra-cpo",
@@ -98,9 +104,11 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T10:36:47Z",
-      "updated_at": "2026-12-13T00:00:00Z",
+      "updated_at": "2026-12-17T17:42:26Z",
       "notes": "definition at .agents/agents/astra-cpo.md",
-      "type": "manager"
+      "type": "manager",
+      "repo": "astra-agency-coder/dept-product",
+      "repo_access": "write (own repo only, per-manager deploy key)"
     },
     "astra-cqo": {
       "name": "astra-cqo",
@@ -118,9 +126,11 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T10:36:47Z",
-      "updated_at": "2026-12-13T00:00:00Z",
+      "updated_at": "2026-12-17T17:42:26Z",
       "notes": "definition at .agents/agents/astra-cqo.md",
-      "type": "manager"
+      "type": "manager",
+      "repo": "astra-agency-coder/dept-quality",
+      "repo_access": "write (own repo only, per-manager deploy key)"
     },
     "astra-cro": {
       "name": "astra-cro",
@@ -138,9 +148,11 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T10:36:47Z",
-      "updated_at": "2026-12-13T00:00:00Z",
+      "updated_at": "2026-12-17T17:42:26Z",
       "notes": "definition at .agents/agents/astra-cro.md",
-      "type": "manager"
+      "type": "manager",
+      "repo": "astra-agency-coder/dept-research",
+      "repo_access": "write (own repo only, per-manager deploy key)"
     },
     "astra-ccr": {
       "name": "astra-ccr",
@@ -159,9 +171,11 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T11:48:24Z",
-      "updated_at": "2026-12-13T00:00:00Z",
+      "updated_at": "2026-12-17T17:42:26Z",
       "notes": "definition at .agents/agents/astra-ccr.md",
-      "type": "manager"
+      "type": "manager",
+      "repo": "astra-agency-coder/dept-creative",
+      "repo_access": "write (own repo only, per-manager deploy key)"
     },
     "astra-video-editor": {
       "name": "astra-video-editor",
@@ -460,9 +474,11 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T17:00:33Z",
-      "updated_at": "2026-12-13T00:00:00Z",
+      "updated_at": "2026-12-17T17:42:26Z",
       "notes": "definition at .agents/agents/astra-ciso.md",
-      "type": "manager"
+      "type": "manager",
+      "repo": "astra-agency-coder/dept-security",
+      "repo_access": "write (own repo only, per-manager deploy key)"
     },
     "astra-cao": {
       "name": "astra-cao",
@@ -480,9 +496,11 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T17:00:33Z",
-      "updated_at": "2026-12-13T00:00:00Z",
+      "updated_at": "2026-12-17T17:42:26Z",
       "notes": "definition at .agents/agents/astra-cao.md",
-      "type": "manager"
+      "type": "manager",
+      "repo": "astra-agency-coder/dept-analysis",
+      "repo_access": "write (own repo only, per-manager deploy key)"
     },
     "prod-competitor-analyst": {
       "name": "prod-competitor-analyst",
@@ -566,9 +584,11 @@
       "model": "inherit",
       "status": "active",
       "created_at": "2026-11-13T20:21:02Z",
-      "updated_at": "2026-12-13T00:00:00Z",
+      "updated_at": "2026-12-17T17:42:26Z",
       "notes": "recovered by heal",
-      "type": "manager"
+      "type": "manager",
+      "repo": "astra-agency-coder/dept-engineering",
+      "repo_access": "write (own repo only, per-manager deploy key)"
     },
     "eng-chart-deck": {
       "name": "eng-chart-deck",

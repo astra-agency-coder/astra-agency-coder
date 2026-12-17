@@ -1,0 +1,49 @@
+00:00 +0: loading /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/profit_curve_test.dart
+00:00 +0: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/profit_curve_test.dart: renders the neon curve with trades in both themes
+00:00 +1: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/profit_curve_test.dart: empty trades render nothing (no invented data)
+00:00 +2: loading /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/domain_test.dart
+00:01 +2: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/domain_test.dart: Recommendation status mapping all nine server statuses map to the state machine
+00:01 +3: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/domain_test.dart: Recommendation status mapping direction mapping
+00:01 +4: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/domain_test.dart: Recommendation status mapping targetsHit drives the progress component
+00:01 +5: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/domain_test.dart: Recommendation status mapping isActive covers running states only
+00:01 +6: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/domain_test.dart: Recommendation status mapping fromJson tolerates missing fields
+00:01 +7: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/domain_test.dart: Tier & role mapping tierFromServer covers documented tiers
+00:01 +8: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/domain_test.dart: Tier & role mapping roleFromServer only flags analyst accounts
+00:01 +9: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/domain_test.dart: Localization parity every key resolves in AR and EN (no raw key leakage)
+00:01 +10: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/domain_test.dart: Localization parity unknown locale falls back to Arabic without crashing
+00:01 +11: loading /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/card_states_test.dart
+00:01 +11: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/card_states_test.dart: RecommendationCard — all states render in both themes BUY active (dark) renders approved values
+00:02 +12: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/card_states_test.dart: RecommendationCard — all states render in both themes SELL active (dark) renders approved values
+00:02 +13: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/card_states_test.dart: RecommendationCard — all states render in both themes TP1 (dark) renders approved values
+00:02 +14: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/card_states_test.dart: RecommendationCard — all states render in both themes TP2 (dark) renders approved values
+00:02 +15: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/card_states_test.dart: RecommendationCard — all states render in both themes TP3 completed (dark) renders approved values
+00:02 +16: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/card_states_test.dart: RecommendationCard — all states render in both themes SL hit (dark) renders approved values
+00:02 +17: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/card_states_test.dart: RecommendationCard — all states render in both themes closed manual (dark) renders approved values
+00:02 +18: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/card_states_test.dart: RecommendationCard — all states render in both themes BE secured (dark) renders approved values
+00:02 +19: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/card_states_test.dart: RecommendationCard — all states render in both themes BE hit (dark) renders approved values
+00:02 +20: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/card_states_test.dart: RecommendationCard — all states render in both themes BUY active (light) renders approved values
+00:02 +21: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/card_states_test.dart: RecommendationCard — all states render in both themes SELL active (light) renders approved values
+00:02 +22: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/card_states_test.dart: RecommendationCard — all states render in both themes TP1 (light) renders approved values
+00:02 +23: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/card_states_test.dart: RecommendationCard — all states render in both themes TP2 (light) renders approved values
+00:02 +24: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/card_states_test.dart: RecommendationCard — all states render in both themes TP3 completed (light) renders approved values
+00:02 +25: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/card_states_test.dart: RecommendationCard — all states render in both themes SL hit (light) renders approved values
+00:02 +26: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/card_states_test.dart: RecommendationCard — all states render in both themes closed manual (light) renders approved values
+00:02 +27: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/card_states_test.dart: RecommendationCard — all states render in both themes BE secured (light) renders approved values
+00:02 +28: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/card_states_test.dart: RecommendationCard — all states render in both themes BE hit (light) renders approved values
+00:02 +29: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/card_states_test.dart: RecommendationCard — all states render in both themes state banner appears for SL hit but not for active
+00:02 +30: loading /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/formatters_test.dart
+00:03 +30: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/formatters_test.dart: Formatters price — fixed 2 decimals, LTR-safe
+00:03 +31: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/formatters_test.dart: Formatters grouped — thousands separators
+00:03 +32: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/formatters_test.dart: Formatters compactMoney — K/M compaction
+00:03 +33: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/formatters_test.dart: Formatters pips — signed
+00:03 +34: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/formatters_test.dart: Formatters countdown — HH:mm:ss padded
+00:03 +35: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/formatters_test.dart: Formatters percent — trims trailing zero
+00:03 +36: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/formatters_test.dart: LotCalculator recommended lot — risk-based sizing
+00:03 +37: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/formatters_test.dart: LotCalculator never exceeds requested risk (floor rounding)
+00:03 +38: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/formatters_test.dart: LotCalculator invalid inputs return null
+00:03 +39: loading /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/linked_edit_test.dart
+00:03 +39: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/linked_edit_test.dart: status-only update keeps a single feed entry (no linked copy)
+00:03 +40: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/linked_edit_test.dart: content edit re-surfaces the signal at the top as a linked copy
+00:03 +41: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/linked_edit_test.dart: a note-only edit counts as an edit
+00:03 +42: /home/z/my-project/_vps/work/AYZR_COMPLETE_ECOSYSTEM/applications/AYZR_USER_MOBILE/test/linked_edit_test.dart: subsequent status hits update BOTH copies in sync
+00:03 +43: All tests passed!

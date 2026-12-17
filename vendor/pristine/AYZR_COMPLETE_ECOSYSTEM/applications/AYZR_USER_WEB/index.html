@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AYZR FX — Web</title>
+<meta name="theme-color" content="#0a1230">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1230'/%3E%3Ctext x='32' y='42' font-size='28' font-family='Arial' font-weight='bold' fill='%2338b6ff' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<style>
+/* ===== AYZR Design System — Premium FinTech / Electric Blue ===== */
+:root{--navy:#0a1230;--navy2:#0e1a40;--card:#111d45;--card2:#16234f;--line:#233264;
+--blue:#38b6ff;--blue2:#0f8fe0;--gold:#e8b45a;--text:#eaf1ff;--text2:#9fb0d8;--ok:#2fd07a;--warn:#f0b429;--bad:#ff5d5d;
+--r:16px;--shadow:0 10px 30px rgba(0,10,40,.35)}
+[data-theme="light"]{--navy:#f2f6ff;--navy2:#ffffff;--card:#ffffff;--card2:#f5f8ff;--line:#dbe6ff;
+--text:#0d1a3a;--text2:#5a6a96;--shadow:0 8px 24px rgba(20,40,90,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:linear-gradient(160deg,var(--navy),var(--navy2));color:var(--text);
+font-family:'Segoe UI',Tahoma,Arial,sans-serif;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none}
+input,select,textarea{font-family:inherit;background:var(--card2);color:var(--text);
+border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+a{color:var(--blue);text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+/* Header */
+header.top{position:sticky;top:0;z-index:50;background:rgba(10,18,48,.85);backdrop-filter:blur(10px);
+border-bottom:1px solid var(--line)}
+[data-theme="light"] header.top{background:rgba(255,255,255,.88)}
+.topbar{display:flex;align-items:center;gap:10px;padding:10px 0}
+.logo{font-weight:800;font-size:18px;letter-spacing:1px;color:var(--blue)}
+.logo small{color:var(--gold)}
+.spacer{flex:1}
+.btn{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#04122b;font-weight:700;
+padding:10px 18px;border-radius:12px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(56,182,255,.35)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn.gold{background:linear-gradient(135deg,#f1c577,#d99a2b);color:#2b1a00}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;border:1px solid var(--line);color:var(--text2)}
+/* Cards & layout */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.muted{color:var(--text2);font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* Nav tabs (mobile-first bottom bar, desktop top row) */
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
+nav.tabs a{padding:8px 14px;border-radius:10px;color:var(--text2);font-weight:600;white-space:nowrap}
+nav.tabs a.on{background:var(--card2);color:var(--blue);border:1px solid var(--line)}
+/* Signal card */
+.sig{display:flex;gap:14px;align-items:stretch}
+.sig .dir{width:74px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800}
+.dir.buy{background:rgba(47,208,122,.14);color:var(--ok)}
+.dir.sell{background:rgba(255,93,93,.14);color:var(--bad)}
+.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;margin-top:8px}
+.price{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center}
+.price b{font-size:14px}
+.price span{font-size:11px;color:var(--text2);display:block}
+.tl{border-inline-start:2px solid var(--line);padding-inline-start:14px;margin-top:10px}
+.tl li{list-style:none;margin:6px 0;font-size:13px;color:var(--text2)}
+/* Toast */
+#toast{position:fixed;bottom:18px;inset-inline-start:50%;transform:translateX(-50%);
+background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 18px;z-index:99;display:none;box-shadow:var(--shadow)}
+[dir="ltr"] #toast{transform:translateX(-50%)}
+/* States */
+.state{padding:40px 10px;text-align:center;color:var(--text2)}
+.spin{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;
+animation:sp 1s linear infinite;margin:0 auto 10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.reveal{opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+/* Hero start screen */
+.hero{text-align:center;padding:60px 16px 40px}
+.hero h1{font-size:clamp(26px,5vw,40px);margin-bottom:10px}
+.hero .gold-word{color:var(--gold)}
+.hero p{color:var(--text2);max-width:520px;margin:0 auto 22px}
+.orb{width:150px;height:150px;margin:0 auto 20px;border-radius:50%;
+background:radial-gradient(circle at 35% 30%,#ffe9b8,#e8b45a 45%,#8a5f1c 80%);
+box-shadow:0 0 60px rgba(232,180,90,.35),inset -14px -18px 40px rgba(90,60,10,.5);position:relative}
+.orb::after{content:"";position:absolute;inset:-22px;border-radius:50%;
+border:1.5px dashed rgba(56,182,255,.5);animation:orb 14s linear infinite}
+@keyframes orb{to{transform:rotate(360deg)}}
+/* Language/theme toggles */
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:transparent;color:var(--text2);padding:7px 12px;font-weight:700}
+.seg button.on{background:var(--blue);color:#04122b}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--text2);font-weight:600}
+.banner{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card2);
+padding:14px;margin-bottom:12px;display:flex;gap:12px;align-items:center}
+.badge-vip{background:linear-gradient(135deg,#f1c577,#d99a2b);color:#2b1a00;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:800}
+footer.app{padding:26px 0 40px;text-align:center;color:var(--text2);font-size:12px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap topbar">
+  <div class="logo">AYZR <small>FX</small></div><div class="spacer"></div>
+  <div class="seg" id="langSeg"><button data-l="ar">ع</button><button data-l="en">EN</button><button data-l="tr">TR</button></div>
+  <button class="btn ghost sm" id="themeBtn">◐</button>
+  <button class="btn sm" id="userBtn" style="display:none">👤</button>
+</div></header>
+<main class="wrap" id="app" style="padding-top:12px"></main>
+<footer class="app">AYZR FX — Web App · <span id="ft"></span></footer>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ================= AYZR User Web — مكافئة وظيفية لتطبيق الهاتف (أمر التنفيذ قسم 5) =================
+   نفس API المركزي · نفس الحسابات والاشتراكات · Guest Free · 3 لغات · RTL/LTR · PWA · WS حي */
+const API = (new URLSearchParams(location.search)).get('api') || localStorage.getItem('ayzr_api') || '';
+const $app = document.getElementById('app');
+const state = { token: localStorage.getItem('ayzr_t') || null, user: JSON.parse(localStorage.getItem('ayzr_u') || 'null'),
+  lang: localStorage.getItem('ayzr_lang') || 'ar', theme: localStorage.getItem('ayzr_theme') || 'dark', route: 'home', cache: {} };
+
+/* ---------- i18n ---------- */
+const T = {
+  ar:{start:'ابدأ باستخدام AYZR مجاناً',startSub:'دخول فوري دون بريد أو كلمة مرور — صلاحيات Free كاملة',guest:'متابعة كضيف (Free)',login:'تسجيل الدخول',register:'إنشاء حساب AYZR',
+  home:'الرئيسية',signals:'التوصيات',community:'المجتمع',profile:'حسابي',settings:'الإعدادات',support:'الدعم',ai:'تحليل AI',vip:'محادثة المحلل',
+  market:'حالة السوق',live:'مباشر',gold:'الذهب',freshness:'حداثة البيانات',entry:'الدخول',tp1:'الهدف 1',tp2:'الهدف 2',tp3:'الهدف 3',sl:'وقف الخسارة',
+  timeline:'الشريط الزمني',like:'أعجبني',reg:'تسجيل التوصية',buy:'شراء',sell:'بيع',active:'نشطة',closed:'مغلقة',
+  upgrade:'اربط حسابك للاشتراك',linkTitle:'ترقية الضيف',linkDesc:'احتفظ بإعداداتك ولغتك وبياناتك عند الربط',
+  createAcc:'إنشاء حساب جديد',useExisting:'لدي حساب AYZR',username:'اسم المستخدم',password:'كلمة المرور',email:'البريد (للاسترداد)',name:'الاسم',
+  language:'اللغة',theme:'المظهر',dark:'داكن',light:'فاتح',notif:'الإشعارات',logout:'خروج',saved:'تم الحفظ في حسابك',pending:'بانتظار الحفظ — أعد المحاولة',
+  tickets:'تذاكري',newTicket:'تذكرة جديدة',subject:'الموضوع',message:'الرسالة',send:'إرسال',sent:'تم الإرسال',
+  vipChat:'محادثة المحلل',noVip:'محادثة المحلل متاحة لمشتركي VIP',becomeVip:'انضم إلى VIP Gold',
+  aiTitle:'تحليل AYZR الذكي',aiNone:'لا تحليلات منشورة بعد',disclaimer:'تحليل آلي تعليمي — ليس توصية تداول',
+  scen:'السيناريوهات',levels:'المستويات المهمة',sr:'الدعم والمقاومة',guestBadge:'ضيف',welcome:'أهلاً',
+  netErr:'تعذر الاتصال بالخادم',loading:'جارٍ التحميل…',empty:'لا شيء للعرض بعد',retry:'إعادة المحاولة',
+  sub:'الاشتراك',renews:'يتجدد',free:'مجاني',pro:'Pro',vip:'VIP Gold',linkGoogle:'المتابعة عبر Google',
+  support:'الدعم الفني',playStore:'حمّل تطبيق الهاتف',webPwa:'ثبّت التطبيق على جهازك'},
+  en:{start:'Start using AYZR for free',startSub:'Instant access — no email or password. Full Free tier',guest:'Continue as guest (Free)',login:'Sign in',register:'Create AYZR account',
+  home:'Home',signals:'Signals',community:'Community',profile:'Account',settings:'Settings',support:'Support',ai:'AI Analysis',vip:'Analyst chat',
+  market:'Market state',live:'Live',gold:'Gold',freshness:'Data freshness',entry:'Entry',tp1:'TP1',tp2:'TP2',tp3:'TP3',sl:'Stop loss',
+  timeline:'Timeline',like:'Like',reg:'Register',buy:'BUY',sell:'SELL',active:'Active',closed:'Closed',
+  upgrade:'Link your account to subscribe',linkTitle:'Guest upgrade',linkDesc:'Keep your settings, language and data when linking',
+  createAcc:'Create new account',useExisting:'I have an AYZR account',username:'Username',password:'Password',email:'Email (recovery)',name:'Name',
+  language:'Language',theme:'Appearance',dark:'Dark',light:'Light',notif:'Notifications',logout:'Log out',saved:'Saved to your account',pending:'Pending — retry',
+  tickets:'My tickets',newTicket:'New ticket',subject:'Subject',message:'Message',send:'Send',sent:'Sent',
+  vipChat:'Analyst chat',noVip:'Analyst chat is for VIP members',becomeVip:'Join VIP Gold',
+  aiTitle:'AYZR AI Analysis',aiNone:'No published analyses yet',disclaimer:'Automated educational analysis — not a trade recommendation',
+  scen:'Scenarios',levels:'Key levels',sr:'Support / Resistance',guestBadge:'Guest',welcome:'Welcome',
+  netErr:'Could not reach the server',loading:'Loading…',empty:'Nothing here yet',retry:'Retry',
+  sub:'Subscription',renews:'Renews',free:'Free',pro:'Pro',vip:'VIP Gold',linkGoogle:'Continue with Google',
+  support:'Technical support',playStore:'Get the mobile app',webPwa:'Install on your device'},
+  tr:{start:'AYZR ile ücretsiz başlayın',startSub:'Anında erişim — e-posta veya şifre yok. Tam Free üyelik',guest:'Misafir olarak devam et (Free)',login:'Giriş yap',register:'AYZR hesabı oluştur',
+  home:'Ana sayfa',signals:'Öneriler',community:'Topluluk',profile:'Hesabım',settings:'Ayarlar',support:'Destek',ai:'AI analizi',vip:'Analist sohbeti',
+  market:'Piyasa durumu',live:'Canlı',gold:'Altın',freshness:'Veri tazeliği',entry:'Giriş',tp1:'TP1',tp2:'TP2',tp3:'TP3',sl:'Zarar Durdur',
+  timeline:'Zaman çizelgesi',like:'Beğen',reg:'Kaydet',buy:'ALIŞ',sell:'SATIŞ',active:'Aktif',closed:'Kapalı',
+  upgrade:'Abone olmak için hesabınızı bağlayın',linkTitle:'Misafir yükseltme',linkDesc:'Bağlarken ayarlarınız, diliniz ve verileriniz korunur',
+  createAcc:'Yeni hesap oluştur',useExisting:'AYZR hesabım var',username:'Kullanıcı adı',password:'Şifre',email:'E-posta (kurtarma)',name:'Ad',
+  language:'Dil',theme:'Görünüm',dark:'Koyu',light:'Açık',notif:'Bildirimler',logout:'Çıkış',saved:'Hesabınıza kaydedildi',pending:'Beklemede — tekrar deneyin',
+  tickets:'Taleplerim',newTicket:'Yeni talep',subject:'Konu',message:'Mesaj',send:'Gönder',sent:'Gönderildi',
+  vipChat:'Analist sohbeti',noVip:'Analist sohbeti VIP üyelere açık',becomeVip:'VIP Gold katılın',
+  aiTitle:'AYZR AI Analizi',aiNone:'Henüz yayınlanmış analiz yok',disclaimer:'Otomatik eğitim amaçlı analiz — işlem önerisi değildir',
+  scen:'Senaryolar',levels:'Önemli seviyeler',sr:'Destek / Direnç',guestBadge:'Misafir',welcome:'Hoş geldiniz',
+  netErr:'Sunucuya ulaşılamadı',loading:'Yükleniyor…',empty:'Henüz bir şey yok',retry:'Tekrar dene',
+  sub:'Abonelik',renews:'Yenileme',free:'Ücretsiz',pro:'Pro',vip:'VIP Gold',linkGoogle:'Google ile devam et',
+  support:'Teknik destek',playStore:'Mobil uygulamayı indir',webPwa:'Cihazınıza yükleyin'}
+};
+const t = (k) => (T[state.lang] || T.ar)[k] || T.ar[k] || k;
+
+/* ---------- API helpers ---------- */
+async function api(path, { method = 'GET', body } = {}) {
+  const r = await fetch(API + path, { method, headers: { 'Content-Type': 'application/json', ...(state.token ? { Authorization: 'Bearer ' + state.token } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  let j = {}; try { j = await r.json(); } catch {}
+  if (r.status === 401 && state.token) { // تجديد دورة الضيف/المستخدم صامت
+    const rt = localStorage.getItem('ayzr_rt');
+    if (rt) { const rr = await fetch(API + '/auth/refresh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: rt }) });
+      if (rr.ok) { const jj = await rr.json(); state.token = jj.access_token; localStorage.setItem('ayzr_t', jj.access_token); localStorage.setItem('ayzr_rt', jj.refresh_token); return api(path, { method, body }); } }
+    state.token = null; localStorage.removeItem('ayzr_t'); render();
+  }
+  if (!r.ok) { const e = new Error(j.message || ('http_' + r.status)); e.status = r.status; throw e; }
+  return j;
+}
+function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.style.display = 'block'; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = 'none', 2600); }
+function fmt(n) { return n == null ? '—' : Number(n).toLocaleString(state.lang === 'ar' ? 'ar-EG' : state.lang === 'tr' ? 'tr-TR' : 'en-US'); }
+
+/* ---------- Auth: Guest + AYZR ---------- */
+async function startGuest() {
+  try {
+    const j = await api('/auth/guest', { method: 'POST', body: { language: state.lang, device_id: localStorage.getItem('ayzr_dev') || ('web-' + Math.random().toString(36).slice(2)), platform: 'web' } });
+    state.token = j.access_token; state.user = j.user;
+    localStorage.setItem('ayzr_t', j.access_token); localStorage.setItem('ayzr_rt', j.refresh_token); localStorage.setItem('ayzr_u', JSON.stringify(j.user));
+    render();
+  } catch (e) { toast(t('netErr')); }
+}
+function logout() { state.token = null; state.user = null; localStorage.removeItem('ayzr_t'); localStorage.removeItem('ayzr_u'); render(); }
+
+/* ---------- Views ---------- */
+function startView() {
+  return `<div class="hero reveal"><div class="orb"></div>
+  <h1><span class="gold-word">AYZR</span> FX</h1><p>${t('startSub')}</p>
+  <div class="row" style="justify-content:center">
+    <button class="btn" onclick="startGuest()">${t('start')}</button>
+    <button class="btn ghost" onclick="go('auth')">${t('login')} / ${t('register')}</button>
+  </div>
+  <div class="muted" style="margin-top:14px">${t('webPwa')} · <a href="#" onclick="installPwa();return false;">⬇︎</a></div></div>`;
+}
+function shellNav() {
+  const items = [['home', t('home')], ['signals', t('signals')], ['ai', t('ai')], ['community', t('community')], ['profile', t('profile')], ['settings', t('settings')], ['support', t('support')]];
+  return `<nav class="tabs">${items.map(([k, l]) => `<a href="#${k}" class="${state.route === k ? 'on' : ''}" onclick="go('${k}');return false;">${l}</a>`).join('')}</nav>`;
+}
+let deferPwa = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferPwa = e; });
+function installPwa() { if (deferPwa) { deferPwa.prompt(); deferPwa = null; } else toast(t('webPwa')); }
+
+async function homeView() {
+  const [real, banners, recs] = await Promise.all([
+    api('/market/real').catch(() => null),
+    api('/banners?lang=' + state.lang + '&platform=web&position=home_top').catch(() => ({ items: [] })),
+    api('/recommendations?page_size=5').catch(() => ({ items: [] })),
+  ]);
+  const s = real && real.spot;
+  const bHtml = (banners.items || []).map(b => `<div class="banner reveal"><div style="flex:1"><b>${esc(b.title)}</b><div class="muted">${esc(b.subtitle || '')}</div></div>
+    ${b.cta_route ? `<button class="btn sm" onclick="bannerCta('${b.id}','${esc(b.cta_route)}')">${esc(b.cta_label || '→')}</button>` : ''}</div>`).join('');
+  const rHtml = (recs.items || []).slice(0, 3).map(sigCard).join('') || `<div class="state">${t('empty')}</div>`;
+  return `${bHtml}
+  <section class="card reveal"><div class="row"><h3>⚙︎ ${t('market')}</h3><div class="spacer"></div>
+  ${real ? `<span class="chip ${real.spot?.freshness?.state === 'live' ? '' : ''}">${real.quality === 'good' ? '● ' + t('live') : '◌ ' + real.quality}</span>` : ''}</div>
+  ${s ? `<div class="prices" style="margin-top:10px">
+    <div class="price"><span>${t('gold')} XAUUSD</span><b>${fmt(s.price)} $</b></div>
+    <div class="price"><span>Δ</span><b style="color:${s.change >= 0 ? 'var(--ok)' : 'var(--bad)'}">${fmt(s.change)}</b></div>
+    <div class="price"><span>${t('freshness')}</span><b>${esc(s.freshness?.state || '—')} · ${fmt(s.freshness?.ageMinutes)}m</b></div>
+  </div>` : `<div class="state">${t('netErr')}</div>`}</section>
+  <h3 style="margin:14px 0 8px">${t('signals')}</h3><div class="grid g2">${rHtml}</div>`;
+}
+function bannerCta(id, route) {
+  api('/banners/click', { method: 'POST', body: { banner_id: id, platform: 'web', lang: state.lang } }).catch(() => {});
+  if (route && route.startsWith('http')) window.open(route, '_blank', 'noopener'); else { location.hash = route || '#signals'; go(route.replace('#', '') || 'signals'); }
+}
+function statusMap(s) { return { tp1: t('tp1'), tp2: t('tp2'), tp3: t('tp3'), sl: t('sl'), closed: t('closed'), be_secured: '🔒', be_hit: '✓' }[s] || t('active'); }
+function sigCard(r) {
+  return `<div class="card sig reveal"><div class="dir ${r.direction === 'SELL' ? 'sell' : 'buy'}"><span>${r.direction === 'SELL' ? '▼' : '▲'}</span><span style="font-size:12px">${r.direction === 'SELL' ? t('sell') : t('buy')}</span></div>
+  <div style="flex:1"><div class="row"><b>XAUUSD</b><span class="chip">${statusMap(r.status)}</span><div class="spacer"></div><span class="muted">♥ ${fmt(r.likes)}</span></div>
+  <div class="prices"><div class="price"><span>${t('entry')}</span><b>${fmt(r.entry)}</b></div>
+  <div class="price"><span>${t('tp1')}</span><b>${fmt(r.tp1)}</b></div><div class="price"><span>${t('sl')}</span><b>${fmt(r.sl)}</b></div></div>
+  <div class="row" style="margin-top:8px"><button class="btn ghost sm" onclick="openSig('${r.id}')">${t('timeline')} →</button></div></div></div>`;
+}
+async function signalsView() {
+  const j = await api('/recommendations?page_size=20');
+  return `<div class="grid g2">${(j.items || []).map(sigCard).join('') || `<div class="state">${t('empty')}</div>`}</div>`;
+}
+async function openSig(id) {
+  state.route = 'sig';
+  $app.innerHTML = shellNav() + `<div class="state"><div class="spin"></div>${t('loading')}</div>`;
+  try {
+    const r = await api('/recommendations/' + id);
+    const tl = (r.timeline || []).map(e => `<li><b>${esc(e.label_localized || e.label || e.kind)}</b> ${e.detail ? '— ' + esc(e.detail) : ''} <span class="muted">${(e.time || '').slice(0, 10)}</span></li>`).join('');
+    $app.innerHTML = shellNav() + `<div class="card reveal"><div class="row"><b style="font-size:18px">XAUUSD ${r.direction === 'SELL' ? '▼ ' + t('sell') : '▲ ' + t('buy')}</b><span class="chip">${statusMap(r.status)}</span><div class="spacer"></div>
+    <button class="btn ghost sm" onclick="like('${r.id}')">♥ ${fmt(r.likes)}</button></div>
+    <div class="prices" style="margin-top:12px">
+    <div class="price"><span>${t('entry')}</span><b>${fmt(r.entry)}</b></div><div class="price"><span>${t('tp1')}</span><b>${fmt(r.tp1)}</b></div>
+    <div class="price"><span>${t('tp2')}</span><b>${fmt(r.tp2)}</b></div><div class="price"><span>${t('tp3')}</span><b>${fmt(r.tp3)}</b></div>
+    <div class="price"><span>${t('sl')}</span><b>${fmt(r.sl)}</b></div></div>
+    ${r.note ? `<p style="margin-top:12px;line-height:1.8">${esc(r.note)}</p>` : ''}
+    <h4 style="margin-top:14px">${t('timeline')}</h4><ul class="tl">${tl}</ul></div>`;
+  } catch (e) { $app.innerHTML = shellNav() + `<div class="state">${t('netErr')}</div>`; }
+}
+async function like(id) { try { await api(`/recommendations/${id}/like`, { method: 'POST' }); openSig(id); } catch {} }
+
+async function aiView() {
+  const j = await api('/ai/analyses').catch(() => ({ items: [] }));
+  const items = j.items || [];
+  return `<h3>🤖 ${t('aiTitle')}</h3><div class="muted" style="margin-bottom:10px">${t('disclaimer')}</div>
+  ${items.length ? items.map(a => `<div class="card reveal"><div class="row"><b>${t('gold')} XAUUSD — ${esc(a.trend)}</b><div class="spacer"></div><span class="chip">${esc(a.data_freshness)}</span></div>
+  <p style="margin-top:8px;line-height:1.8">${esc(a.summary)}</p>
+  <div class="grid g3" style="margin-top:10px"><div class="price"><span>${t('sr')} S</span><b>${(a.support_resistance?.support || []).slice(0, 2).join(' · ') || '—'}</b></div>
+  <div class="price"><span>${t('sr')} R</span><b>${(a.support_resistance?.resistance || []).slice(0, 2).join(' · ') || '—'}</b></div></div>
+  ${(a.scenarios || []).map(s => `<div style="margin-top:8px"><b>${esc(s.name)}</b> <span class="chip">${esc(s.direction)}</span>
+  <div class="muted">▲ ${esc(s.conditions_activation)}</div><div class="muted">✖ ${esc(s.conditions_invalidation)}</div></div>`).join('')}
+  </div>`).join('') : `<div class="state">${t('aiNone')}</div>`}`;
+}
+async function communityView() {
+  const [me, top] = await Promise.all([api('/community/me').catch(() => null), api('/community/top').catch(() => ({ items: [] }))]);
+  return `<h3>👥 ${t('community')}</h3><div class="grid g2" style="margin-top:10px">
+  ${me ? `<div class="card reveal"><b>${t('welcome')} ${esc(state.user?.name || '')}</b><div class="muted">${esc(me.publicId || '')}</div>
+  <div class="prices"><div class="price"><span>Net</span><b>${fmt(me.netPoints)}</b></div><div class="price"><span>Win</span><b>${fmt(me.winRate)}%</b></div></div></div>` : ''}
+  <div class="card reveal"><b>🏆 Top</b>${(top.items || []).slice(0, 8).map(u => `<div class="row" style="margin-top:8px"><span class="chip">${u.rank}</span><b>${esc(u.name)}</b><div class="spacer"></div><span class="muted">${fmt(u.netPoints)}</span></div>`).join('')}</div></div>`;
+}
+async function profileView() {
+  if (!state.user) return startView();
+  const sub = await api('/profile').catch(() => null);
+  const u = sub?.user || state.user;
+  const guest = u.is_guest;
+  return `<div class="card reveal"><div class="row"><div style="font-size:34px">${guest ? '👤' : '🏅'}</div>
+  <div><b>${esc(u.name)}</b><div class="muted">${esc(u.username || '')} · ${esc(u.public_id || '')}</div></div><div class="spacer"></div>
+  ${guest ? `<span class="chip">${t('guestBadge')}</span>` : `<span class="chip badge-vip">${esc((u.tier || 'free').toUpperCase())}</span>`}</div>
+  ${guest ? `<div style="margin-top:14px;padding:14px;background:var(--card2);border-radius:12px"><b>${t('linkTitle')}</b><div class="muted">${t('linkDesc')}</div>
+  <div class="row" style="margin-top:10px"><button class="btn" onclick="go('link')">${t('createAcc')}</button>
+  <button class="btn ghost" onclick="linkExisting()">${t('useExisting')}</button></div></div>` : `
+  <div class="prices" style="margin-top:12px"><div class="price"><span>${t('sub')}</span><b>${esc((u.tier || 'free').toUpperCase())}</b></div>
+  <div class="price"><span>${t('renews')}</span><b>${esc((u.renewal_date || '—').slice(0, 10))}</b></div></div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost" onclick="logout()">${t('logout')}</button></div>`}</div>`;
+}
+function linkExisting() {
+  const u = prompt(t('username') + ':'); if (!u) return;
+  const p = prompt(t('password') + ':'); if (!p) return;
+  api('/auth/guest/link', { method: 'POST', body: { mode: 'existing', username: u, password: p } })
+    .then((j) => { state.token = j.access_token; state.user = j.user; localStorage.setItem('ayzr_t', j.access_token); localStorage.setItem('ayzr_u', JSON.stringify(j.user)); toast(t('saved')); render(); })
+    .catch((e) => toast(e.message || t('netErr')));
+}
+async function settingsView() {
+  const s = await api('/settings').catch(() => ({ settings: {} }));
+  return `<div class="card reveal"><b>⚙︎ ${t('settings')}</b>
+  <div class="grid g2" style="margin-top:12px">
+  <div><label class="muted">${t('language')}</label><div class="seg" style="margin-top:6px">${['ar', 'en', 'tr'].map(l => `<button class="${state.lang === l ? 'on' : ''}" onclick="setLang('${l}')">${l === 'ar' ? 'العربية' : l === 'en' ? 'English' : 'Türkçe'}</button>`).join('')}</div></div>
+  <div><label class="muted">${t('theme')}</label><div class="seg" style="margin-top:6px"><button class="${state.theme === 'dark' ? 'on' : ''}" onclick="setTheme('dark')">${t('dark')}</button><button class="${state.theme === 'light' ? 'on' : ''}" onclick="setTheme('light')">${t('light')}</button></div></div></div>
+  <div class="muted" style="margin-top:12px">✓ <span id="syncState">${t('saved')}</span></div></div>
+  ${state.user && !state.user.is_guest ? '' : ''}`;
+}
+async function setLang(l) {
+  state.lang = l; localStorage.setItem('ayzr_lang', l);
+  document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  if (state.token) { api('/settings', { method: 'PUT', body: { language: l } }).then(() => toast(t('saved'))).catch(() => toast(t('pending'))); }
+  render();
+}
+function setTheme(th) { state.theme = th; localStorage.setItem('ayzr_theme', th); document.documentElement.dataset.theme = th; render(); }
+async function supportView() {
+  const j = await api('/support/tickets').catch(() => ({ items: [] }));
+  const items = j.items || [];
+  return `<h3>🎧 ${t('support')}</h3>
+  <div class="card reveal" style="margin-top:10px"><b>${t('newTicket')}</b>
+  <div class="grid" style="margin-top:10px"><input id="tkS" placeholder="${t('subject')}"><textarea id="tkM" rows="3" placeholder="${t('message')}"></textarea>
+  <button class="btn" onclick="createTicket()">${t('send')}</button></div></div>
+  ${(items).map(tk => `<div class="card reveal" style="margin-top:10px"><div class="row"><b>${esc(tk.subject)}</b><div class="spacer"></div><span class="chip">${esc(tk.status)}</span></div>
+  ${tk.last_message ? `<div class="muted" style="margin-top:6px">${esc(tk.last_message)}</div>` : ''}</div>`).join('') || `<div class="state">${t('empty')}</div>`}`;
+}
+function createTicket() {
+  const subject = document.getElementById('tkS').value.trim(), message = document.getElementById('tkM').value.trim();
+  if (!subject || !message) return;
+  api('/support/tickets', { method: 'POST', body: { subject, message } }).then(() => { toast(t('sent')); render(); }).catch(() => toast(t('netErr')));
+}
+async function authView() {
+  return `<div class="grid g2" style="margin-top:20px">
+  <div class="card reveal"><b>${t('login')}</b><div class="grid" style="margin-top:10px"><input id="liU" placeholder="${t('username')}"><input id="liP" type="password" placeholder="${t('password')}">
+  <button class="btn" onclick="doLogin()">${t('login')}</button>
+  <button class="btn ghost" onclick="toast('${t('linkGoogle')} — Requires External Credentials')">${t('linkGoogle')}</button></div></div>
+  <div class="card reveal"><b>${t('register')}</b><div class="grid" style="margin-top:10px"><input id="rgN" placeholder="${t('name')}"><input id="rgU" placeholder="${t('username')}">
+  <input id="rgE" placeholder="${t('email')}"><input id="rgP" type="password" placeholder="${t('password')}">
+  <button class="btn" onclick="doRegister()">${t('register')}</button></div></div></div>`;
+}
+async function doLogin() {
+  const username = document.getElementById('liU').value.trim(), password = document.getElementById('liP').value;
+  try { const j = await api('/auth/login', { method: 'POST', body: { username, password, platform: 'web' } });
+    state.token = j.access_token; state.user = j.user; localStorage.setItem('ayzr_t', j.access_token); localStorage.setItem('ayzr_rt', j.refresh_token); localStorage.setItem('ayzr_u', JSON.stringify(j.user)); go('home');
+  } catch (e) { toast(e.message || t('netErr')); }
+}
+async function doRegister() {
+  const b = { name: rgN.value.trim(), username: rgU.value.trim(), email: rgE.value.trim(), password: rgP.value, confirm_password: rgP.value, phone: '+966500000000', platform: 'web' };
+  try { const j = await api('/auth/register', { method: 'POST', body: b });
+    state.token = j.access_token; state.user = j.user; localStorage.setItem('ayzr_t', j.access_token); localStorage.setItem('ayzr_u', JSON.stringify(j.user)); go('home');
+  } catch (e) { toast(e.message || t('netErr')); }
+}
+function esc(s) { return String(s ?? '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c])); }
+
+/* ---------- Router ---------- */
+const routes = { home: homeView, signals: signalsView, ai: aiView, community: communityView, profile: profileView, settings: settingsView, support: supportView, auth: authView };
+function go(r) { state.route = r; location.hash = '#' + r; render(); }
+window.go = go; window.startGuest = startGuest; window.logout = logout; window.openSig = openSig; window.like = like;
+window.setLang = setLang; window.setTheme = setTheme; window.createTicket = createTicket; window.doLogin = doLogin; window.doRegister = doRegister;
+window.linkExisting = linkExisting; window.bannerCta = bannerCta; window.installPwa = installPwa;
+
+async function render() {
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+  document.documentElement.dataset.theme = state.theme;
+  document.getElementById('langSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.l === state.lang));
+  document.getElementById('userBtn').style.display = state.user ? '' : 'none';
+  document.getElementById('ft').textContent = new Date().getFullYear();
+  const authed = !!state.token;
+  if (!authed && !['auth'].includes(state.route) && !localStorage.getItem('ayzr_seen')) { $app.innerHTML = startView(); reveal(); return; }
+  if (!authed) { $app.innerHTML = startView(); reveal(); return; }
+  $app.innerHTML = shellNav() + `<div class="state"><div class="spin"></div>${t('loading')}</div>`;
+  try { $app.innerHTML = shellNav() + await (routes[state.route] || homeView)(); reveal(); }
+  catch (e) { $app.innerHTML = shellNav() + `<div class="state">${e.status === 401 ? t('netErr') : t('netErr')}<div style="margin-top:10px"><button class="btn sm" onclick="render()">${t('retry')}</button></div></div>`; }
+}
+function reveal() { requestAnimationFrame(() => document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'))); }
+document.getElementById('langSeg').addEventListener('click', (e) => { if (e.target.dataset.l) setLang(e.target.dataset.l); });
+document.getElementById('themeBtn').addEventListener('click', () => setTheme(state.theme === 'dark' ? 'light' : 'dark'));
+document.getElementById('userBtn').addEventListener('click', () => go('profile'));
+window.addEventListener('hashchange', () => { const r = location.hash.slice(1); if (r && routes[r]) { state.route = r; render(); } });
+
+/* WS حي — تحديثات التوصيات بلغة الحساب */
+function connectWs() {
+  try {
+    const wsUrl = (API.startsWith('http') ? API.replace(/^http/, 'ws') : ('ws://' + location.host)) + '/ws';
+    const sock = new WebSocket(wsUrl);
+    sock.onopen = () => { if (state.token) sock.send(JSON.stringify({ type: 'auth', token: state.token })); };
+    sock.onmessage = (e) => { try { const m = JSON.parse(e.data); if (['recommendation:new', 'recommendation:update'].includes(m.event)) { if (state.route === 'signals' || state.route === 'home') render(); } } catch {} };
+    sock.onclose = () => setTimeout(connectWs, 5000);
+  } catch {}
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+setLang(state.lang === 'ar' ? 'ar' : state.lang); // يضبط dir/theme بدون استدعاء خادم
+localStorage.setItem('ayzr_seen', '1');
+render(); connectWs();
+</script>
+</body>
+</html>

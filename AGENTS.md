@@ -82,12 +82,30 @@ python3 ops/tests/run_tests.py --live  # readiness tests
 | Durable scheduling | Must run as an OpenHands Cloud automation, not a local process |
 
 ## Department repositories (private)
-Each department has its own private GitHub repository under `astra-agency-coder`:
-`dept-engineering`, `dept-marketing`, `dept-business-development`, `dept-product`,
-`dept-operations`, `dept-quality`, `dept-research`. Each holds `README.md`,
-`CHARTER.md`, `knowledge/` (durable department memory) and `work/` (in-flight work).
-Specialists do not get their own repos; they work under `work/<agent>/` inside their
-department repo. Provision or refresh all of them with `python3 ops/provision_repos.py`.
+Each department has its own private GitHub repository under `astra-agency-coder`.
+Each holds `README.md`, `CHARTER.md`, `knowledge/` (durable department memory) and
+`work/` (in-flight work). Specialists do not get their own repos; they work under
+`work/<agent>/` inside their department repo.
+
+| Manager | Private repo |
+|---|---|
+| `astra-cto` | `dept-engineering` |
+| `astra-cmo` | `dept-marketing` |
+| `astra-cbdo` | `dept-business-development` |
+| `astra-cpo` | `dept-product` |
+| `astra-coo` | `dept-operations` |
+| `astra-cqo` | `dept-quality` |
+| `astra-cro` | `dept-research` |
+| `astra-ccr` | `dept-creative` |
+| `astra-ciso` | `dept-security` |
+| `astra-cao` | `dept-analysis` |
+
+The binding is recorded in three places that must stay in sync: the roster
+(`company/roster.json` → `agents.<manager>.repo`), the registry
+(`company/departments/repos.json`), and each department's `CHARTER.md`.
+`python3 ops/check_dept_repos.py` verifies all three agree and that no two
+managers share a repo; run it after any roster or repo change. Provision or
+refresh all repos with `python3 ops/provision_repos.py`.
 
 ## Payments (receive-only, multi-network)
 Wallet addresses live in `company/finance/wallets.json` (public data, not secrets):

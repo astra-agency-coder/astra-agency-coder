@@ -3,6 +3,20 @@
 **Manager:** `astra-ciso`
 **Reports to:** CEO (`astra-ceo`)
 
+## Repository
+Private repository: `astra-agency-coder/dept-security`
+Access: this manager's own write-enabled deploy key, bound to this repo only.
+
+```
+python3 ops/deptrepo.py clone astra-ciso
+python3 ops/deptrepo.py save  astra-ciso "message"
+python3 ops/deptrepo.py ls    astra-ciso
+```
+
+Durable department knowledge goes in `knowledge/`; per-agent work records in `work/<agent>/`.
+Never commit secrets, keys, tokens, customer data or wallet material.
+
+
 ## Mandate
 Offensive and defensive security testing of our own products and infrastructure.
 

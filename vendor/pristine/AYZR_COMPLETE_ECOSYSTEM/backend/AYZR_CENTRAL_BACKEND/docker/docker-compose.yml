@@ -1,0 +1,51 @@
+version: "3.9"
+
+services:
+  ayzr-central:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: ayzr-central
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8950:8950"
+    environment:
+      PORT: "8950"
+      HOST: "0.0.0.0"
+      ACCESS_TOKEN_SECRET: ${ACCESS_TOKEN_SECRET}
+      REFRESH_TOKEN_SECRET: ${REFRESH_TOKEN_SECRET}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://admin.ayzr.com}
+      FCM_PROJECT_ID: ${FCM_PROJECT_ID:-}
+      FCM_SERVICE_EMAIL: ${FCM_SERVICE_EMAIL:-}
+      FCM_PRIVATE_KEY: ${FCM_PRIVATE_KEY:-}
+      APNS_KEY_ID: ${APNS_KEY_ID:-}
+      APNS_TEAM_ID: ${APNS_TEAM_ID:-}
+      APNS_KEY_P8: ${APNS_KEY_P8:-}
+      APNS_BUNDLE: ${APNS_BUNDLE:-com.ayzr.user}
+      APNS_ENV: ${APNS_ENV:-production}
+      SEED_ON_BOOT: "true"
+    volumes:
+      - central-data:/app/data        # وحدة دائمة إلزامية — خسارتها تعني خسارة البيانات
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8950/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # وكيل عكسي TLS — مثال Caddy (أبسط إدارة شهادات). بديل: Nginx + certbot
+  gateway:
+    image: caddy:2-alpine
+    container_name: ayzr-gateway
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    command: >
+      caddy reverse-proxy
+      --from api.ayzr.example.com
+      --to ayzr-central:8950
+    depends_on:
+      - ayzr-central
+
+volumes:
+  central-data:

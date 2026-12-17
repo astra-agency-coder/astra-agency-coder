@@ -3,6 +3,20 @@
 **Manager:** `astra-coo`
 **Reports to:** CEO (`astra-ceo`)
 
+## Repository
+Private repository: `astra-agency-coder/dept-operations`
+Access: this manager's own write-enabled deploy key, bound to this repo only.
+
+```
+python3 ops/deptrepo.py clone astra-coo
+python3 ops/deptrepo.py save  astra-coo "message"
+python3 ops/deptrepo.py ls    astra-coo
+```
+
+Durable department knowledge goes in `knowledge/`; per-agent work records in `work/<agent>/`.
+Never commit secrets, keys, tokens, customer data or wallet material.
+
+
 ## Mandate
 Task tracking, scheduling, records, cost control and reporting.
 

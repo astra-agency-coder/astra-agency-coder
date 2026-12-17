@@ -1,0 +1,86 @@
+# AYZR ECOSYSTEM — Docker Compose للإنتاج على VPS (Ubuntu 24.04 · 2vCPU · 4GB)
+# التشغيل: docker compose --profile full up -d — لا حذف Volumes أبداً عند التحديث
+# الموارد: حدود ذاكرة مضبوطة لخادم 4GB — لا خدمات أساسية معطلة
+name: ayzr
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ayzr}
+      POSTGRES_USER: ${POSTGRES_USER:-ayzr}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ayzr}"]
+      interval: 10s
+      retries: 5
+    networks: [internal]
+    deploy: { resources: { limits: { memory: 768M } } }
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes: [redisdata:/data]
+    networks: [internal]
+    deploy: { resources: { limits: { memory: 160M } } }
+
+  central-api:
+    build: { context: ../backend/AYZR_CENTRAL_BACKEND, dockerfile: ../../infrastructure/docker/backend.Dockerfile }
+    restart: unless-stopped
+    env_file: ../env.example
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://${POSTGRES_USER:-ayzr}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-ayzr}
+      REDIS_URL: redis://redis:6379
+      STORE_PATH: /data/store.json
+    volumes: [apidata:/data]
+    depends_on:
+      postgres: { condition: service_healthy }
+    ports: ["127.0.0.1:8950:8950"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8950/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      retries: 5
+    networks: [internal]
+    deploy: { resources: { limits: { memory: 512M } } }
+
+  mcp-server:
+    build: { context: ../backend/AYZR_CENTRAL_BACKEND, dockerfile: ../../infrastructure/docker/backend.Dockerfile }
+    restart: unless-stopped
+    command: ["node", "src/mcp/server.js", "--http", "8960"]
+    environment: { AYZR_MCP_TOKEN: ${AYZR_MCP_TOKEN:?set in .env} }
+    ports: ["127.0.0.1:8960:8960"]
+    networks: [internal]
+    profiles: ["full"]
+    deploy: { resources: { limits: { memory: 128M } } }
+
+  command-center:
+    build: { context: ../applications/AYZR_COMMAND_CENTER/server, dockerfile: ../../../infrastructure/docker/cc.Dockerfile }
+    restart: unless-stopped
+    environment:
+      AYZR_CENTRAL_API_URL: http://central-api:8950
+      CENTRAL_API_EMAIL: ${CENTRAL_API_EMAIL}
+      CENTRAL_API_PASSWORD: ${CENTRAL_API_PASSWORD}
+      CENTRAL_API_MFA_CODE: ${CENTRAL_API_MFA_CODE}
+    volumes: [ccdata:/app/data]
+    ports: ["127.0.0.1:8911:8911"]
+    networks: [internal]
+    deploy: { resources: { limits: { memory: 256M } } }
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    volumes:
+      - ../nginx:/etc/nginx/conf.d:ro
+      - ../websites:/var/www/site:ro
+      - ../applications/AYZR_USER_WEB:/var/www/userweb:ro
+      - ./certs:/etc/letsencrypt:ro
+    ports: ["80:80", "443:443"]
+    depends_on: [central-api]
+    networks: [internal]
+    deploy: { resources: { limits: { memory: 128M } } }
+
+volumes: { pgdata: {}, redisdata: {}, apidata: {}, ccdata: {} }
+networks: { internal: { driver: bridge } }
