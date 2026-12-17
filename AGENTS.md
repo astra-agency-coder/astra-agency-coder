@@ -121,9 +121,18 @@ deploy key stays registered on GitHub. Two rules keep manager auth working:
 2. `register_deploy_key` is fingerprint-aware: if the registered key's material
    differs from the local public key, replace it (delete + add) instead of
    skipping by title.
-`ssh-keygen` is not in the base image — `sudo apt-get update && sudo apt-get
-install -y openssh-client` first. The scheduled `dept_access` duty re-provisions
-hourly.
+3. If a private half is genuinely gone (never stored), the registered key is
+   orphaned and must be rotated: `python3 ops/rotate_dept_keys.py --only <manager>
+   --verify`. The `--verify` flag proves access with a real clone + push.
+
+**This image has no openssh-client and no ssh-keygen, and there is no root to
+install them.** Two shims keep the SSH path working:
+- `ops/ssh_shim.py` — a paramiko `ssh` replacement wired in through
+  `GIT_SSH_COMMAND` by `provision_access.ssh_env()` (auto-selected when `ssh`
+  is absent).
+- `provision_access.generate_keypair()` / `derived_pubkey()` — paramiko
+  fallbacks used when `ssh-keygen` is absent.
+Do not add an apt install step for openssh-client; it fails here.
 
 ## Git
 - Canonical private company repo: `astra-agency-coder/ai-astra-agency` (branch `master`).

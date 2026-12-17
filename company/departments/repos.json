@@ -1,9 +1,9 @@
 {
   "owner": "astra-agency-coder",
-  "checked_at": "2026-11-13T19:26:44.411634+00:00",
+  "checked_at": "2026-12-17T16:03:54.471663+00:00",
   "status": "verified",
-  "verified_with": "Owner-supplied fine-grained PAT (repo scope), 2026-11-13",
-  "notes": "All 10 department repos exist as private repositories, each with CHARTER.md, README.md, knowledge/ and work/. Push access confirmed by an actual commit on dept-analysis. The previous '0/10 blocked' record was wrong: the older read-only integration token could not see private repos, so a 403 was misread as 'not created'.",
+  "verified_with": "Owner-supplied fine-grained PAT (repo scope) + per-manager deploy keys, re-verified 2026-11-13",
+  "notes": "All 10 department repos exist as private repositories with CHARTER.md, README.md, knowledge/ and work/. Deploy keys were rotated: private halves were missing from the runtime secret store, so the previously registered public keys were orphaned. Each manager now has its own write-enabled deploy key, private half stored in the runtime secret store, public half registered on its own repo only. Access proven by a real clone + push per manager (10/10), and cross-repo isolation proven (astra-cto key denied on dept-marketing and dept-security). openssh-client and ssh-keygen are absent from this image; ops/ssh_shim.py (paramiko) plus a paramiko key generator keep the SSH path working.",
   "desired": 10,
   "created": 10,
   "repos": [

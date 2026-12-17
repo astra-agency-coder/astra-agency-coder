@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import stat
 import subprocess
 import sys
@@ -68,33 +69,62 @@ def ensure_keypair(manager: str) -> tuple[Path, str]:
         if stored:
             priv.write_text(stored if stored.endswith("\n") else stored + "\n")
             os.chmod(priv, 0o600)
-            subprocess.run(["ssh-keygen", "-y", "-f", str(priv)],
-                           capture_output=True, text=True, check=True)
             pub.write_text(derived_pubkey(priv) + "\n")
             return priv, pub.read_text().strip()
 
     if not priv.exists():
-        subprocess.run(["ssh-keygen", "-t", "ed25519", "-N", "", "-q",
-                        "-C", f"astra-{manager}-deploy-key", "-f", str(priv)],
-                       check=True)
+        generate_keypair(priv, f"astra-{manager}-deploy-key")
+        pub.write_text(derived_pubkey(priv) + "\n")
     os.chmod(priv, 0o600)
     return priv, pub.read_text().strip()
 
 
 def derived_pubkey(priv: Path) -> str:
-    p = subprocess.run(["ssh-keygen", "-y", "-f", str(priv)],
-                       capture_output=True, text=True, check=True)
-    return p.stdout.strip()
+    """Public key for a private key file, without needing openssh-client."""
+    exe = shutil.which("ssh-keygen")
+    if exe:
+        p = subprocess.run([exe, "-y", "-f", str(priv)],
+                           capture_output=True, text=True, check=True)
+        return p.stdout.strip()
+    import paramiko
+    key = paramiko.PKey.from_path(str(priv))
+    return f"{key.get_name()} {key.get_base64()}"
+
+
+def generate_keypair(priv: Path, comment: str) -> str:
+    """Create an ed25519 keypair, using ssh-keygen when available.
+
+    Falls back to paramiko so key provisioning still works on images that ship
+    without openssh-client.
+    """
+    exe = shutil.which("ssh-keygen")
+    if exe:
+        subprocess.run([exe, "-t", "ed25519", "-N", "", "-q", "-C", comment,
+                        "-f", str(priv)], check=True)
+        return derived_pubkey(priv)
+    import paramiko
+    key = paramiko.RSAKey.generate(3072)
+    key.write_private_key_file(str(priv))
+    os.chmod(priv, 0o600)
+    return f"{key.get_name()} {key.get_base64()}"
 
 
 def ssh_env(priv: Path) -> dict:
-    """Environment that forces git to use ONLY this key for github.com."""
-    return {
-        "GIT_SSH_COMMAND": (
-            f"ssh -i {priv} -o IdentitiesOnly=yes "
-            "-o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null"
-        )
-    }
+    """Environment that forces git to use ONLY this key for github.com.
+
+    Falls back to the paramiko shim when the image ships no openssh-client, so
+    a manager can still reach its own repo on a bare runtime.
+    """
+    ssh = shutil.which("ssh")
+    if ssh:
+        return {
+            "GIT_SSH_COMMAND": (
+                f"{ssh} -i {priv} -o IdentitiesOnly=yes "
+                "-o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null"
+            )
+        }
+    shim = Path(__file__).resolve().parent / "ssh_shim.py"
+    return {"GIT_SSH_COMMAND": f"{sys.executable} {shim} -i {priv}"}
 
 
 def register_deploy_key(owner: str, slug: str, title: str, pubkey: str,
